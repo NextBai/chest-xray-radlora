@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="研究驗證印章">
+  <defs>
+    <filter id="rough">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.5"/>
+    </filter>
+  </defs>
+  <g filter="url(#rough)" opacity="0.92">
+    <rect x="8" y="8" width="104" height="104" fill="none" stroke="#C73E1D" stroke-width="3.5"/>
+    <rect x="14" y="14" width="92" height="92" fill="none" stroke="#C73E1D" stroke-width="1.8"/>
+    <text x="60" y="50" text-anchor="middle" fill="#C73E1D" font-family="Noto Serif TC, serif" font-weight="900" font-size="22">研究</text>
+    <text x="60" y="82" text-anchor="middle" fill="#C73E1D" font-family="Noto Serif TC, serif" font-weight="900" font-size="22">驗證</text>
+    <circle cx="30" cy="30" r="1.2" fill="#F8F5EE"/>
+    <circle cx="80" cy="40" r="0.8" fill="#F8F5EE"/>
+    <circle cx="40" cy="85" r="1.0" fill="#F8F5EE"/>
+    <circle cx="85" cy="75" r="1.4" fill="#F8F5EE"/>
+  </g>
+</svg>

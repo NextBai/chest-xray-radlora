@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="fold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFE9DC"/>
+      <stop offset="100%" stop-color="#A39A8C"/>
+    </linearGradient>
+  </defs>
+  <path d="M 0,0 L 40,0 L 0,40 Z" fill="url(#fold-grad)"/>
+  <path d="M 0,0 L 40,0 L 0,40 Z" fill="none" stroke="#A39A8C" stroke-width="0.5"/>
+</svg>

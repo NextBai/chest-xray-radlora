@@ -1,0 +1,56 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e8f4f8','primaryTextColor':'#0f3d4c','primaryBorderColor':'#2b7a8b','lineColor':'#2b7a8b','fontSize':'14px'}}}%%
+flowchart TB
+  %% ── NIH CXR WebAPP 藍圖 — Flask + SocketIO + 本地 Ollama ──
+  %% 學術研究驗證用,硬編碼設定,禁 CLI 參數
+
+  subgraph BROWSER["前端 (瀏覽器)"]
+    UI["templates/index.html<br/>非陽春設計:拖放上傳 + 進度時序 +<br/>14類機率條 + 擬真診斷書卡片"]
+    JS["static/js/app.js<br/>Socket.IO client + fetch 上傳 +<br/>即時渲染診斷書"]
+    CSS["static/css/style.css<br/>設計 token + 醫用潔淨風 +<br/>列印友好 @media print"]
+  end
+
+  subgraph FLASK["後端 (Flask + SocketIO)"]
+    APP["app.py<br/>HTTP 路由 + SocketIO 事件<br/>進度推送: model_loading→infer→ollama→done"]
+    BRIDGE["inference_bridge.py<br/>模型單例 lazy-load<br/>封裝 infer.build_model/predict"]
+    LLM["llm_service.py<br/>Ollama 原生 API 封裝<br/>多模態: 影像b64 + 推論結果 → 診斷書 JSON"]
+    TPL["diagnosis_template.py<br/>台灣診斷書欄位定義 +<br/>渲染成結構化 dict"]
+    CFG["config_webapp.py<br/>硬編碼設定 (model/tag/醫院)<br/>env 優先 + hardcoded 預設,無 API key"]
+  end
+
+  subgraph CORE["既有推論核心 (不動)"]
+    INFER["infer.py<br/>build_model + predict<br/>(RadDinoLoRA + AttentionPoolProbe)"]
+    SRC["src/{config,data.preprocess,<br/>models.backbone,models.head}"]
+    CKPT[("cache/ckpt/r16_all_aug_g37/best.pt")]
+  end
+
+  subgraph EXT["外部服務"]
+    OLLAMA["本地 Ollama<br/>gemma4:26b-a4b-it-qat<br/>(多模態生成,vision)"]
+  end
+
+  %% ── 資料流 ──
+  UI -- "1. 拖放/選擇 CXR PNG" --> JS
+  JS -- "2. POST /upload (multipart)" --> APP
+  APP -- "3. socket emit progress" --> JS
+  APP -- "4. predict(img_path)" --> BRIDGE
+  BRIDGE -- "5. build_model/predict" --> INFER
+  INFER --> SRC
+  INFER -.load.-> CKPT
+  BRIDGE -- "6. 14-d 機率 + Youden 二值" --> APP
+  APP -- "7. emit inference_result" --> JS
+  APP -- "8. generate(img_bytes, findings)" --> LLM
+  LLM -- "9. POST /api/chat (images:b64 + format:schema)" --> OLLAMA
+  OLLAMA -- "10. 結構化 JSON" --> LLM
+  LLM -- "11. 守衛(重複迴圈/簡體字)→JSON" --> APP
+  APP -- "12. 套台灣模板" --> TPL
+  TPL -- "13. 診斷書 dict" --> APP
+  APP -- "14. emit diagnosis_complete" --> JS
+  JS -- "15. 渲染擬真診斷書" --> UI
+
+  %% ── 設定依賴 ──
+  CFG -.-> BRIDGE
+  CFG -.-> LLM
+  CFG -.-> TPL
+
+  %% ── 風險點標註 ──
+  classDef risk fill:#fff3cd,stroke:#d39e00,color:#7a5c00
+  class OLLAMA risk

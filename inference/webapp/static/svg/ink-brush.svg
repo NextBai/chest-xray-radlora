@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ink-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B7E6E" stop-opacity="0.3"/>
+      <stop offset="50%" stop-color="#E8B5A4" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#C73E1D" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="brush-edge">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.5" numOctaves="3" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="6"/>
+    </filter>
+  </defs>
+  <rect width="200" height="40" fill="url(#ink-grad)" filter="url(#brush-edge)"/>
+</svg>

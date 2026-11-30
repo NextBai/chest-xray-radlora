@@ -1,0 +1,44 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f3a5f','primaryTextColor':'#fff','lineColor':'#6b7280'}}}%%
+graph TD
+    subgraph repo["NIH/ (repo root)"]
+        INFER["infer.py<br/>單張推論入口"]
+        CFG["src/config.py<br/>路徑常數+hyperparams"]
+        SRC["src/{data,models,eval}<br/>模組層 (不動)"]
+        SAMPLES["samples/<br/>00000013_005.png"]
+    end
+
+    subgraph scripts["scripts/ (重構後)"]
+        direction LR
+        subgraph active["active 主目錄"]
+            DATA["data/<br/>extract_features<br/>extract_patches<br/>preprocess_lora_cache"]
+            TRAIN["train/<br/>train_lora (SOTA主線)"]
+            EVAL["eval/<br/>validate_features<br/>probe_mlp<br/>probe_attnpool<br/>eval_external<br/>eval_reproduce<br/>eval_supplementary<br/>nlp_ceiling_verify"]
+            TOOLS["tools/<br/>npu_benchmark<br/>profile_vram"]
+            DELIVER["deliver/<br/>archive<br/>package_final"]
+        end
+        subgraph arch["archive/ (廢棄方向 lineage)"]
+            DINO["dinov3_extract<br/>dinov3_probe"]
+            SCRATCH["preprocess_scratch"]
+            NOISE["cleanlab_diagnostic<br/>teacher_correct"]
+        end
+    end
+
+    subgraph docs["docs/"]
+        ADR["adr/<br/>ADR 累積 (歷史決策)"]
+        subgraph bp["blueprints/"]
+            BPA["active/<br/>lora,attnpool,glori,perf,restructure"]
+            BPZ["archive/<br/>dinov3,scratch (廢棄)"]
+        end
+    end
+
+    INFER --> CFG
+    active -.import.-> SRC
+    arch -.import.-> SRC
+    DATA --> TRAIN --> EVAL
+    TOOLS -.-> EVAL
+    DELIVER -.打包.-> active
+
+    classDef active fill:#1f3a5f,color:#fff
+    classDef archive fill:#4a5568,color:#fff
+    class DATA,TRAIN,EVAL,TOOLS,DELIVER active
+    class DINO,SCRATCH,NOISE,BPZ archive

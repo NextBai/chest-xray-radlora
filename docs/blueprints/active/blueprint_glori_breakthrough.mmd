@@ -1,0 +1,53 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f2937','primaryTextColor':'#f3f4f6','lineColor':'#9ca3af'}}}%%
+flowchart TB
+    subgraph CTX["瓶頸根因 (0.8458 SOTA)"]
+        direction TB
+        R1["弱類全是瀰漫性病灶<br/>Infiltration0.714/Pneumonia0.756<br/>Consolidation0.772/Atelectasis0.806<br/>需空間定位+標籤噪音最高"]
+        R2["grid=12 pool 丟9x解析度<br/>frozen-cache 235GB 遺產<br/>LoRA路徑無cache=純損失"]
+        R3["1共享query 14類競爭<br/>Pneumonia下葉 vs PTX肺尖搶焦點"]
+    end
+
+    subgraph LIT["文獻背書 (IEEE TMI 2025)"]
+        L1["CheXFound+GLoRI arxiv 2502.05142<br/>frozen backbone + local head<br/>CheXpert +3.2% AUROC vs linear probe"]
+        L2["GLoRI = disease-specific<br/>local attention + global CLS<br/>Perceiver/DETR-style class query"]
+        L3["head.py docstring 早引用<br/>卻從未實作 = 架構債"]
+    end
+
+    subgraph IMPL["實作 (方向1+2 合體)"]
+        direction TB
+        I1["head.py GLoRIProbe (NEW)<br/>14 disease-specific queries<br/>每query→1 logit (DETR)<br/>[B,N,768]→[B,14] 介面不變<br/>+3,315 params vs attnpool (+0.15%)"]
+        I2["07_train_lora 參數化<br/>--head attnpool|glori<br/>--grid 12|37<br/>AttentionPoolProbe 不動(護0.8458)"]
+        I3["grid=37 零cache成本<br/>518² cache與grid無關<br/>grid=forward後pool<br/>37=不pool用全1369 token"]
+    end
+
+    subgraph AB["A/B 實驗矩陣 (待皇上GPU空出)"]
+        direction TB
+        A1["基準: attnpool g12 = 0.8458"]
+        A2["A: glori g12 (純head效果)"]
+        A3["B: attnpool g37 (純解析度)"]
+        A4["C: glori g37 (1+2合體=主攻)"]
+        A5{"C > 0.8458?"}
+        A6["是: 突破成立<br/>疊方向3 bbox/方向5多尺度"]
+        A7["否: 歸因local vs resolution<br/>決定global CLS融合v2"]
+        A5 -->|是| A6
+        A5 -->|否| A7
+    end
+
+    subgraph DEFER["v2+ (A/B後再決定)"]
+        D1["global CLS 融合<br/>RadDinoLoRA現丟CLS 需backbone改"]
+        D2["bbox grounding (方向3)<br/>984框 0.9% 輔助定位loss"]
+        D3["多尺度 pyramid (方向5)<br/>GLoRI原版設計"]
+        D4["ensemble (非架構突破)<br/>3 ckpt投票 +0.010→0.856"]
+    end
+
+    CTX --> LIT --> IMPL --> AB
+    A6 --> DEFER
+
+    classDef done fill:#065f46,stroke:#10b981,color:#ecfdf5
+    classDef todo fill:#7c2d12,stroke:#f59e0b,color:#fffbeb
+    classDef lit fill:#1e3a8a,stroke:#3b82f6,color:#eff6ff
+    class R1,R2,R3 done
+    class L1,L2,L3 lit
+    class I1,I2,I3 done
+    class A1,A2,A3,A4,A5,A6,A7 todo
+    class D1,D2,D3,D4 todo

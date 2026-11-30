@@ -1,0 +1,27 @@
+%% NIH ChestX-ray14 — 方案 B: Attention Pooling over Rad-DINO patch tokens
+%% Date: 2026-06-25 | Backbone: frozen Rad-DINO ViT-B/14 | HW: RTX 5090 sm_120
+
+flowchart LR
+  subgraph DATA["Data layer (unchanged)"]
+    PNG["PNG 1024 L"] --> PROC["BitImageProcessor preset<br/>518 + CXR norm 0.5307/0.2583"]
+  end
+
+  subgraph FROZEN["Rad-DINO ViT-B/14 (frozen, bf16, SDPA, channels_last)"]
+    PROC --> VIT["ViT forward"]
+    VIT --> CLS["CLS token [B,768]"]
+    VIT --> PATCH["patch tokens [B,1369,768]"]
+  end
+
+  PATCH --> RESH["reshape [B,37,37,768] -> [B,768,37,37]"]
+  RESH --> APOOL["adaptive_avg_pool2d -> [B,768,12,12]"]
+  APOOL --> PCACHE[("cache/features/*_patches.npz<br/>float16, 144 tokens, ~25GB")]
+  PCACHE --> AHEAD["AttentionPoolProbe<br/>learnable queries x MHA cross-attn<br/>->[B,768]->MLP->14"]
+
+  CLS -.baseline.-> MLP["MLPProbe ->14 (0.8024)"]
+  AHEAD --> EVAL["per-class AUROC + weak-class delta<br/>vs MLP baseline"]
+  MLP -.-> EVAL
+
+  classDef frozen fill:#e8f0fe,stroke:#1a73e8
+  classDef new fill:#fce8e6,stroke:#d93025
+  class FROZEN,CLS,PATCH,VIT frozen
+  class AHEAD,RESH,APOOL new

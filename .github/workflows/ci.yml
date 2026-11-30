@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: 核心測試（torch-free）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安裝最小測試依賴
+        run: python -m pip install --upgrade pip pytest
+      - name: 語法編譯檢查
+        run: python -m compileall -q .
+      - name: 訓練端測試
+        run: pytest
+
+  inference:
+    name: 推論端測試（CPU）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安裝 CPU 依賴
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest numpy pillow requests
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: 推論端測試
+        working-directory: inference/webapp
+        run: pytest

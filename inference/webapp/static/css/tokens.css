@@ -1,0 +1,32 @@
+/* ════════════════════════════════════════════════════════════════
+   設計 token — 「數位手稿」風格
+   紙漿白 + 墨色 + 朱紅 + 全宋體
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── 顏色(全站 ≤ 8 個語意色)── */
+  --paper:         #F8F5EE;   /* 紙漿白,主背景 */
+  --paper-deep:    #EFE9DC;   /* 紙漿白深,區塊底 */
+  --ink:           #1A1A1A;   /* 墨色,主文字 (17.4:1 對比) */
+  --ink-soft:      #5C5C5C;   /* 灰墨,副文字 */
+  --ink-faint:     #A39A8C;   /* 淡墨,輔助線 */
+  --vermilion:     #C73E1D;   /* 朱紅,印章/陽性 (4.7:1 對比) */
+  --vermilion-soft: #E8B5A4;  /* 朱泥暈,機率條高濃度 */
+  --ink-wash:      #8B7E6E;   /* 水墨淡灰,機率條低濃度 */
+
+  /* ── 字型(全站用同一族宋體)── */
+  --ff-display: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", "標楷體", serif;
+  --ff-body:    "Noto Serif TC", "Source Han Serif TC", "PMingLiU", "標楷體", serif;
+  --ff-mono:    "JetBrains Mono", "SF Mono", "Consolas", monospace;
+
+  /* ── 尺度(極少階,圓角小,紙感)── */
+  --r-sm: 2px; --r-md: 4px; --r-lg: 8px;
+  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 40px; --space-5: 64px;
+
+  /* ── 動效 ── */
+  --ease-ink:    cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-stamp:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur-normal: 300ms;
+  --dur-slow: 600ms;
+}

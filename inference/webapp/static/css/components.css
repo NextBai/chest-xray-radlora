@@ -1,0 +1,450 @@
+/* ════════════════════════════════════════════════════════════════
+   Components — 頂欄 / 版面 / 元件
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── 頂欄 ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink-faint);
+  flex-wrap: wrap; gap: var(--space-3);
+}
+.topbar__brand { display: flex; align-items: center; gap: var(--space-3); }
+.topbar__logo {
+  width: 52px; height: 52px; flex: 0 0 52px;
+  border: 1px solid var(--ink); padding: 2px;
+}
+.topbar h1 { font-size: clamp(1.1rem, 0.9rem + 0.5vw, 1.4rem); }
+.topbar__sub { font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+.topbar__badges { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.badge {
+  font-size: 0.75rem; padding: 4px var(--space-1);
+  border: 1px solid var(--ink-faint);
+  background: var(--paper-deep);
+}
+.badge--ai { background: var(--vermilion); color: var(--paper); border-color: var(--vermilion); }
+
+/* ── 版面 ── */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  max-width: 1480px; margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-5);
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(360px, 1fr) minmax(520px, 1.35fr);
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-5);
+  }
+}
+
+.panel { padding: var(--space-3); }
+.panel--control { background: var(--paper); }
+.panel--doc { background: var(--paper); }
+
+.panel__title {
+  display: flex; align-items: center; gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: 1.1rem;
+}
+.panel__title .num {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px;
+  background: var(--ink); color: var(--paper);
+  font-size: 0.85rem; font-weight: 700;
+  flex: 0 0 28px;
+}
+.panel__hint { font-size: 0.8rem; color: var(--ink-faint); font-weight: 400; }
+
+/* ── 拖放區(卷軸隱喻)── */
+.dropzone {
+  display: grid; place-items: center;
+  min-height: 240px;
+  padding: var(--space-4);
+  border: 2px dashed var(--ink-faint);
+  background: var(--paper-deep);
+  cursor: pointer;
+  transition: border-color var(--dur-normal) var(--ease-ink),
+              background var(--dur-normal) var(--ease-ink);
+  text-align: center;
+}
+.dropzone:hover, .dropzone.is-drag {
+  border-color: var(--vermilion);
+  border-style: solid;
+  background: var(--paper);
+}
+.dropzone__icon { font-size: 2rem; color: var(--ink-soft); margin-bottom: var(--space-2); }
+.dropzone__hint { font-size: 1.05rem; font-weight: 700; margin: 0; }
+.dropzone__sub { font-size: 0.9rem; color: var(--ink-soft); margin: 0; }
+.dropzone__link { color: var(--vermilion); text-decoration: underline; }
+.dropzone__meta { font-size: 0.8rem; color: var(--ink-faint); margin-top: var(--space-1); }
+
+/* ── 表單 ── */
+.form-grid {
+  display: grid; gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: var(--space-3);
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field--wide { grid-column: 1 / -1; }
+.field__lbl { font-size: 0.8rem; color: var(--ink-soft); }
+.field__hint {
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  text-align: right;
+  font-family: var(--ff-mono);
+}
+.field__input {
+  font-family: var(--ff-body);
+  font-size: 1rem;
+  padding: var(--space-1) 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink-faint);
+  color: var(--ink);
+}
+.field__input:focus {
+  outline: none;
+  border-bottom-color: var(--vermilion);
+  border-bottom-width: 2px;
+}
+
+/* ── 按鈕 ── */
+.btn {
+  display: inline-block;
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-ink),
+              background var(--dur-fast) var(--ease-ink),
+              border-color var(--dur-fast) var(--ease-ink);
+}
+.btn:hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--vermilion);
+  border-bottom-color: var(--vermilion);
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn--ghost { border-bottom: 1px solid var(--ink-soft); font-size: 0.9rem; padding: 4px var(--space-1); }
+
+/* ── 暖啟狀態 ── */
+.model-status {
+  display: flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--ink-faint);
+}
+.model-status__dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ink-faint);
+  flex: 0 0 10px;
+}
+.model-status[data-state="ready"] { border-left-color: var(--vermilion); color: var(--ink); }
+.model-status[data-state="ready"] .model-status__dot {
+  background: var(--vermilion);
+  animation: stamp-pop var(--dur-slow) var(--ease-stamp);
+}
+.model-status[data-state="failed"] { border-left-color: var(--vermilion); color: var(--vermilion); }
+.model-status[data-state="failed"] .model-status__dot { background: var(--vermilion); }
+@keyframes stamp-pop {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ── 進度時序(蓋章儀式)── */
+.pipeline { list-style: none; margin: var(--space-3) 0; padding: 0; }
+.pipeline li {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.pipeline__num {
+  display: inline-grid; place-items: center;
+  width: 24px; height: 24px;
+  border: 1px solid var(--ink-faint);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  flex: 0 0 24px;
+}
+.pipeline__lbl { flex: 1; }
+.pipeline__stamp {
+  width: 20px; height: 20px;
+  background: transparent;
+  border-radius: 50%;
+}
+.pipeline li.is-active {
+  color: var(--ink);
+  font-weight: 700;
+}
+.pipeline li.is-active .pipeline__num {
+  background: var(--ink); color: var(--paper);
+  border-color: var(--ink);
+}
+.pipeline li.is-done .pipeline__num {
+  background: var(--vermilion); color: var(--paper);
+  border-color: var(--vermilion);
+}
+.pipeline li.is-done .pipeline__stamp {
+  background: var(--vermilion);
+  mask: url("/static/svg/stamp.svg") center/contain no-repeat;
+  animation: stamp-pop var(--dur-slow) var(--ease-stamp);
+}
+
+/* ── 推論結果摘要(左側,僅顯示陽性 X 項 / 全陰性)── */
+.infer-block { margin-top: var(--space-3); }
+.infer-summary {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin: 0;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--ink-faint);
+}
+.infer-summary strong { color: var(--ink); font-weight: 700; }
+.infer-summary.is-all-neg { color: var(--vermilion); }
+.infer-summary.is-all-neg strong { color: var(--vermilion); }
+
+.chip {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 2px var(--space-1);
+  background: var(--vermilion); color: var(--paper);
+  margin-left: var(--space-1);
+}
+.chip:empty { display: none; }
+.chip--all-neg { background: var(--ink-soft); }
+
+/* ── Ollama 守衛狀態 ── */
+.ollama-status {
+  display: flex; align-items: center; gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--ink-faint);
+}
+.ollama-status__dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ink-faint);
+  flex: 0 0 10px;
+  transition: background var(--dur-normal) var(--ease-ink);
+}
+.ollama-status[data-state="healthy"] .ollama-status__dot { background: var(--vermilion); }
+.ollama-status[data-state="healthy"] .ollama-status__text { color: var(--ink); }
+.ollama-status[data-state="unreachable"] .ollama-status__dot { background: var(--ink-faint); }
+.ollama-status[data-state="unreachable"] .ollama-status__text { color: var(--vermilion); }
+
+/* ── 診斷書(展品)── */
+.certificate {
+  position: relative;
+  background: var(--paper);
+  padding: var(--space-4) var(--space-3);
+  box-shadow:
+    0 1px 1px rgba(0,0,0,0.12),
+    0 8px 24px rgba(0,0,0,0.08);
+  border: 1px solid var(--ink-faint);
+  max-width: 720px;
+  margin: 0 auto;
+  animation: cert-fade-in var(--dur-slow) var(--ease-ink);
+  overflow: hidden;  /* 水印不溢 */
+}
+
+/* RESEARCH ONLY 鋪底水印 */
+.certificate::before {
+  content: "RESEARCH ONLY · NOT FOR CLINICAL USE";
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotate(-20deg);
+  font-family: var(--ff-display);
+  font-size: clamp(1.2rem, 1rem + 1vw, 2rem);
+  font-weight: 900;
+  color: var(--vermilion);
+  opacity: 0.08;
+  letter-spacing: 0.3em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 0;
+}
+.certificate > * { position: relative; z-index: 1; }
+@keyframes cert-fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.cert__corner {
+  position: absolute; top: 0; right: 0;
+  width: 32px; height: 32px;
+  pointer-events: none;
+}
+.cert__stamp {
+  position: absolute; top: var(--space-3); right: var(--space-3);
+  width: 100px; height: 100px;
+  pointer-events: none;
+  transform: rotate(-5deg);
+  animation: stamp-pop var(--dur-slow) var(--ease-stamp) 0.2s both;
+}
+.certificate[data-review="approved"] .cert__stamp {
+  /* 覆核後讓印章色變淡(已讀感) */
+  opacity: 0.5;
+  filter: grayscale(0.5);
+}
+.certificate[data-review="disputed"] .cert__stamp {
+  /* 有異議 → 印章紅色更強烈 */
+  opacity: 1;
+  filter: none;
+}
+
+/* ── 臨床情境 + 主要陽性 + 覆核 ── */
+.cert__context {
+  background: var(--paper-deep);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+  border-left: 3px solid var(--ink);
+}
+.cert__context-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 4px var(--space-2);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+.cert__context-grid div { display: flex; gap: 6px; }
+.cert__context-grid strong { color: var(--ink); font-weight: 700; min-width: 60px; }
+
+.cert__keyfinding {
+  background: var(--paper-deep);
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+  border-left: 3px solid var(--vermilion);
+}
+.keyfinding__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.keyfinding__hint {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  margin: 4px 0 var(--space-1);
+  font-style: italic;
+}
+.keyfinding__item {
+  padding: var(--space-1) var(--space-2);
+  background: var(--paper);
+  border: 1px solid var(--vermilion);
+}
+.keyfinding__item.is-neutral {
+  border-color: var(--ink-faint);
+}
+.keyfinding__item.is-neutral .keyfinding__item-name { color: var(--ink-soft); }
+.keyfinding__item-name { font-weight: 700; color: var(--vermilion); }
+.keyfinding__item-meta { font-size: 0.8rem; color: var(--ink-soft); }
+
+.cert__row--editable .val--text {
+  border: 1px dashed transparent;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  transition: border-color var(--dur-fast) var(--ease-ink),
+              background var(--dur-fast) var(--ease-ink);
+  cursor: text;
+}
+.cert__row--editable .val--text:hover {
+  border-color: var(--ink-faint);
+  background: var(--paper-deep);
+}
+.cert__row--editable .val--text:focus {
+  outline: none;
+  border-color: var(--vermilion);
+  border-style: solid;
+  background: var(--paper);
+}
+
+.cert__review {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper-deep);
+  border-top: 2px solid var(--ink);
+}
+.review__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin: var(--space-1) 0; }
+.btn--approve { color: var(--ink); border-bottom-color: var(--ink); }
+.btn--approve:hover { background: var(--ink); color: var(--paper); }
+.btn--dispute { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+.btn--dispute:hover { background: var(--vermilion); color: var(--paper); }
+.certificate[data-review="approved"] .btn--approve {
+  background: var(--ink); color: var(--paper); border-bottom-color: var(--ink);
+}
+.certificate[data-review="disputed"] .btn--dispute {
+  background: var(--vermilion); color: var(--paper); border-bottom-color: var(--vermilion);
+}
+.review__comment {
+  width: 100%; min-height: 60px;
+  font-family: var(--ff-body); font-size: 0.9rem;
+  padding: var(--space-1);
+  background: var(--paper);
+  border: 1px solid var(--ink-faint);
+  resize: vertical;
+  box-sizing: border-box;
+}
+.review__comment:focus { outline: none; border-color: var(--vermilion); }
+.review__status { font-size: 0.85rem; margin: var(--space-1) 0 0; color: var(--ink-soft); }
+.certificate[data-review="approved"] .review__status strong { color: var(--ink); }
+.certificate[data-review="disputed"] .review__status strong { color: var(--vermilion); }
+.cert__head { text-align: center; margin-bottom: var(--space-3); }
+.cert__doctitle { font-size: 1.6rem; letter-spacing: 0.3em; margin: var(--space-1) 0; }
+.cert__sub { font-size: 0.75rem; color: var(--ink-soft); margin: 0; }
+.cert__backend { font-size: 0.75rem; color: var(--ink-faint); margin: 0; }
+
+.cert__patient { display: grid; gap: var(--space-1); margin-bottom: var(--space-3); }
+.cert__row { display: flex; gap: var(--space-2); font-size: 0.95rem; }
+.cert__row--dx { flex-direction: column; gap: 4px; margin-bottom: var(--space-1); }
+.lbl { color: var(--ink-soft); font-weight: 700; min-width: 80px; }
+.lbl--block { display: block; margin-bottom: 4px; }
+.lbl--inline { display: inline; }
+.val { color: var(--ink); }
+.val--dx { font-weight: 700; color: var(--vermilion); }
+.val--text { line-height: 1.8; white-space: pre-wrap; }
+
+.cert__body { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-2); }
+
+.cert__table { margin-top: var(--space-2); }
+.cert__table summary { cursor: pointer; font-weight: 700; padding: var(--space-1) 0; border-top: 1px solid var(--ink-faint); }
+.cert__table table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.cert__table th, .cert__table td { text-align: left; padding: 4px var(--space-1); border-bottom: 1px solid var(--ink-faint); }
+.cert__table tr.is-pos { color: var(--vermilion); font-weight: 700; }
+
+.cert__foot { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--ink-faint); }
+.cert__disclaimer { font-size: 0.8rem; color: var(--ink-soft); font-style: italic; }
+
+/* ── 文件工具列 + 預設提示 ── */
+.doc-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
+.doc-placeholder { text-align: center; padding: var(--space-5) 0; color: var(--ink-soft); }
+.doc-placeholder__icon { font-size: 3rem; margin-bottom: var(--space-2); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: var(--space-3); left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  padding: var(--space-2) var(--space-3);
+  background: var(--ink); color: var(--paper);
+  font-size: 0.9rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  opacity: 0;
+  transition: opacity var(--dur-normal) var(--ease-ink),
+              transform var(--dur-normal) var(--ease-ink);
+  z-index: 100;
+  max-width: 90vw;
+}
+.toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.is-error { background: var(--vermilion); }

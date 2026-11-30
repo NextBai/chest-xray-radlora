@@ -1,0 +1,13 @@
+.git
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+*.egg-info
+dist
+build
+cache/
+docs/
+nih-cxr-model-pack/cache/
+nih-cxr-model-pack/.git/

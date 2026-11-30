@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 環境與憑證
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets*.json
+
+# 訓練產物與模型權重（改由 Hugging Face 分发）
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+*.npz
+*.pkl
+
+# 原始資料集與衍生資料（授權限制，不進版本控制）
+/data/
+/cache/
+/results/
+/outputs/
+/runs/
+/wandb/
+/samples/
+/images/
+/raw/
+*.dcm
+*.nii.gz
+/annotations/
+*_annotations.coco.json
+
+# 媒體與報告產物
+*.jpg
+*.jpeg
+*.png
+*.pdf
+*.mp4
+
+# 推論 WebAPP 執行期
+uploads/
+_uploads/
+static/uploads/
+
+# 編輯器與作業系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

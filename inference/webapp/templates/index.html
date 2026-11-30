@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>銘傳 AI 輔助 CXR 判讀系統 · 研究驗證</title>
+  <meta name="description" content="Rad-DINO LoRA 推論模型 · 銘傳大學 人工智慧應用學系研究驗證">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}" media="print">
+</head>
+<body>
+  <a href="#main" class="skip-link">跳至主要內容</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar__brand">
+      <img src="{{ url_for('static', filename='svg/logo.svg') }}" alt="" width="52" height="52" class="topbar__logo">
+      <div>
+        <h1>銘傳 AI 輔助 CXR 判讀系統</h1>
+        <p class="topbar__sub">Rad-DINO LoRA · 銘傳大學 人工智慧應用學系</p>
+      </div>
+    </div>
+    <div class="topbar__badges">
+      <span class="badge">TEST AUROC 0.8462</span>
+      <span class="badge">r16_all_aug_g37</span>
+      <span class="badge badge--ai">研究驗證 · 非臨床</span>
+    </div>
+  </header>
+
+  <main id="main" class="layout">
+    <section class="panel panel--control" aria-labelledby="ctrl-title">
+      <h2 id="ctrl-title" class="panel__title"><span class="num">壹</span>影像上傳</h2>
+
+      <div id="model-status" class="model-status" hidden role="status" aria-live="polite">
+        <span class="model-status__dot" aria-hidden="true"></span>
+        <span class="model-status__text"></span>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="上傳胸部X光影像">
+        <input id="file-input" type="file" accept=".png,.jpg,.jpeg" hidden>
+        <div class="dropzone__inner">
+          <div class="dropzone__icon" aria-hidden="true">⬆</div>
+          <p class="dropzone__hint">將 CXR 拖至卷軸</p>
+          <p class="dropzone__sub">或 <span class="dropzone__link">點擊選擇檔案</span></p>
+          <p class="dropzone__meta">PNG / JPG · 最大 10 MB</p>
+        </div>
+      </div>
+
+      <h2 class="panel__title"><span class="num">貳</span>臨床情境
+        <span class="panel__hint">(可選填,提供越多 context 越準)</span>
+      </h2>
+      <div class="form-grid">
+        <label class="field field--wide">
+          <span class="field__lbl">主訴 / 病史 / 過去影像發現 / 治療史</span>
+          <input id="f-context-chief" type="text" class="field__input"
+                 maxlength="2000"
+                 placeholder="例:65 歲男性,主訴咳嗽 3 天 + 低燒 38.2、無吸菸史、10 年前右肺上葉開過 TB、3 個月前 CT 曾提到 pleural effusion...">
+          <span class="field__hint" id="f-context-chief-count">0 / 2000</span>
+        </label>
+        <label class="field">
+          <span class="field__lbl">檢查目的</span>
+          <select id="f-context-purpose" class="field__input">
+            <option value="">未指定</option>
+            <option>screening(健檢)</option>
+            <option>routine follow-up</option>
+            <option>symptomatic(有症狀)</option>
+            <option>pre-op</option>
+            <option>ER(急診)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__lbl">場景</span>
+          <select id="f-context-setting" class="field__input">
+            <option value="outpatient" selected>門診</option>
+            <option value="er">急診</option>
+            <option value="inpatient">住院</option>
+            <option value="icu">ICU</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__lbl">Prior CXR</span>
+          <select id="f-context-prior" class="field__input">
+            <option value="none" selected>無 prior</option>
+            <option value="lt3m">&lt; 3 個月內</option>
+            <option value="3-12m">3-12 個月</option>
+            <option value="gt1y">&gt; 1 年</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="run-btn" class="btn" disabled>
+        <span class="btn__text">請先上傳影像</span>
+      </button>
+
+      <ol id="pipeline" class="pipeline" hidden aria-label="分析進度">
+        <li data-stage="model_loading">
+          <span class="pipeline__num">一</span>
+          <span class="pipeline__lbl">載入推論模型</span>
+          <span class="pipeline__stamp" aria-hidden="true"></span>
+        </li>
+        <li data-stage="inferencing">
+          <span class="pipeline__num">二</span>
+          <span class="pipeline__lbl">執行 14 類異常偵測</span>
+          <span class="pipeline__stamp" aria-hidden="true"></span>
+        </li>
+        <li data-stage="llm_generating">
+          <span class="pipeline__num">三</span>
+          <span class="pipeline__lbl">本地 LLM 生成診斷報告</span>
+          <span class="pipeline__stamp" aria-hidden="true"></span>
+        </li>
+        <li data-stage="rendering">
+          <span class="pipeline__num">四</span>
+          <span class="pipeline__lbl">組裝診斷書</span>
+          <span class="pipeline__stamp" aria-hidden="true"></span>
+        </li>
+      </ol>
+
+      <div id="infer-block" class="infer-block" hidden>
+        <h2 class="panel__title"><span class="num">參</span>推論結果
+          <span id="pos-count" class="chip"></span>
+        </h2>
+        <p id="infer-summary" class="infer-summary"></p>
+      </div>
+
+      <div class="ollama-status" role="status" aria-live="polite">
+        <span class="ollama-status__dot" aria-hidden="true"></span>
+        <span class="ollama-status__text">連線檢查中...</span>
+      </div>
+    </section>
+
+    <section class="panel panel--doc" aria-labelledby="doc-title">
+      <div class="doc-toolbar">
+        <h2 id="doc-title" class="panel__title">診斷證明書</h2>
+        <button id="print-btn" class="btn btn--ghost" disabled>列印 / 另存 PDF</button>
+      </div>
+
+      <div id="doc-placeholder" class="doc-placeholder">
+        <div class="doc-placeholder__icon" aria-hidden="true">📄</div>
+        <p>上傳影像並完成分析後<br>AI 輔助診斷書將顯示於此</p>
+      </div>
+
+      <article id="diagnosis" class="certificate" hidden aria-label="AI 輔助診斷書">
+        <img src="{{ url_for('static', filename='svg/folded-corner.svg') }}"
+             alt="" class="cert__corner" aria-hidden="true">
+
+        <img src="{{ url_for('static', filename='svg/stamp.svg') }}"
+             alt="" class="cert__stamp" aria-hidden="true">
+
+        <header class="cert__head">
+          <p id="c-backend" class="cert__backend"></p>
+          <h3 class="cert__doctitle">診斷證明書</h3>
+          <p class="cert__sub">Certificate of AI-Assisted Diagnosis</p>
+        </header>
+
+        <section class="cert__context" id="c-context-block" hidden>
+          <span class="lbl lbl--block">臨床情境</span>
+          <div id="c-context-content" class="cert__context-grid"></div>
+        </section>
+
+        <section class="cert__patient">
+          <div class="cert__row"><span class="lbl">主訴</span><span id="c-chief" class="val"></span></div>
+          <div class="cert__row"><span class="lbl">檢查目的</span><span id="c-purpose" class="val"></span></div>
+          <div class="cert__row"><span class="lbl">場景</span><span id="c-setting" class="val"></span></div>
+          <div class="cert__row"><span class="lbl">Prior CXR</span><span id="c-prior" class="val"></span></div>
+          <div class="cert__row"><span class="lbl">發證日期</span><span id="c-date" class="val"></span></div>
+        </section>
+
+        <section class="cert__body">
+          <div class="cert__row cert__row--dx">
+            <span class="lbl lbl--inline">臨床診斷</span>
+            <span id="c-dx" class="val val--dx"></span>
+          </div>
+
+          <div class="cert__row cert__row--editable">
+            <span class="lbl lbl--block">影像報告 (Findings)</span>
+            <p id="c-report" class="val val--text" contenteditable="true" spellcheck="false"
+               data-edit-target="report" aria-label="醫師可編輯的影像報告"></p>
+          </div>
+          <div class="cert__row cert__row--editable">
+            <span class="lbl lbl--block">影像印象 (Impression)</span>
+            <p id="c-impression" class="val val--text" contenteditable="true" spellcheck="false"
+               data-edit-target="impression" aria-label="醫師可編輯的影像印象"></p>
+          </div>
+          <div class="cert__row cert__row--editable">
+            <span class="lbl lbl--block">建議與後續處置</span>
+            <p id="c-rec" class="val val--text" contenteditable="true" spellcheck="false"
+               data-edit-target="recommendation" aria-label="醫師可編輯的建議"></p>
+          </div>
+        </section>
+
+        <!-- 主要陽性高亮(只秀前 1-2 個) -->
+        <section class="cert__keyfinding" id="c-keyfinding-block" hidden>
+          <span class="lbl lbl--block" id="c-keyfinding-title">主要陽性發現</span>
+          <p class="keyfinding__hint" id="c-keyfinding-hint" hidden></p>
+          <div id="c-keyfinding-content" class="keyfinding__grid"></div>
+        </section>
+
+        <!-- 醫師覆核工具列 -->
+        <section class="cert__review" id="c-review-toolbar" hidden>
+          <span class="lbl lbl--block">醫師覆核</span>
+          <div class="review__actions">
+            <button type="button" id="btn-approve" class="btn btn--approve">
+              <span aria-hidden="true">✓</span> 我已覆核
+            </button>
+            <button type="button" id="btn-dispute" class="btn btn--dispute">
+              <span aria-hidden="true">⚠</span> 我有異議
+            </button>
+            <button type="button" id="btn-save-draft" class="btn btn--ghost">
+              儲存草稿
+            </button>
+          </div>
+          <textarea id="c-review-comment" class="review__comment"
+                    placeholder="(選填) 覆核意見 / 異議說明 / 補充建議..."></textarea>
+          <p class="review__status" id="c-review-status">狀態:<strong>草稿(DRAFT)</strong></p>
+        </section>
+
+        <details class="cert__table" id="c-findings-table" hidden>
+          <summary>14 類異常偵測機率</summary>
+          <table>
+            <thead><tr><th>診斷項目</th><th>機率</th><th>判定</th></tr></thead>
+            <tbody id="c-findings-body"></tbody>
+          </table>
+        </details>
+
+        <footer class="cert__foot">
+          <p id="c-disclaimer" class="cert__disclaimer"></p>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 通訊層:Socket.IO 4.x protocol client(非 UI 框架;若需離線可下載至 static/js/) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" type="module"></script>
+</body>
+</html>

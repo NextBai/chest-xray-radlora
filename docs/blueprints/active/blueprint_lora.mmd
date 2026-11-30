@@ -1,0 +1,41 @@
+%%{init: {'theme':'base', 'themeVariables': {'primaryColor':'#1f2937','primaryTextColor':'#f3f4f6','lineColor':'#9ca3af'}}}%%
+flowchart TD
+    subgraph DATA["Data layer (existing, reused)"]
+        PNG["PNG 1024x1024<br/>NIH-chest-xray/images_*"]
+        CSV["Data_Entry_2017.csv<br/>14-class multihot + PatientID"]
+        PRE["preprocess.prepare_for_rad_dino<br/>preset: 518, rescale 1/255<br/>mean/std 0.5307/0.2583"]
+        SPLIT["labels.assign_splits<br/>official train_val / test<br/>+ GroupShuffleSplit by PatientID<br/>train=77988 / val=8536"]
+        PNG --> PRE
+        CSV --> SPLIT
+    end
+
+    subgraph BACKBONE["Backbone (NEW: RadDinoLoRA)"]
+        RD["Rad-DINO ViT-B/14<br/>microsoft/rad-dino<br/>86M, bf16, SDPA, channels_last"]
+        PEFT["PEFT get_peft_model<br/>LoraConfig r=16, alpha=16,<br/>target=query,value,<br/>dropout=0.1, bias=none"]
+        GCKPT["gradient_checkpointing_enable<br/>use_cache=False"]
+        RD --> PEFT --> GCKPT
+    end
+
+    subgraph HEAD["Head (existing, reused)"]
+        POOL["adaptive_avg_pool2d<br/>37x37=1369 tokens -> 12x12=144"]
+        ATTN["AttentionPoolProbe<br/>8-head SDPA cross-attn<br/>+ MLP block, 2.18M params"]
+        POOL --> ATTN
+    end
+
+    subgraph TRAIN["Training (NEW: 07_train_lora.py)"]
+        LOSS["focal_loss gamma=2<br/>14-class multilabel"]
+        OPT["AdamW lr=1e-4 wd=1e-4<br/>bf16 autocast + grad-ckpt<br/>+ accumulation"]
+        METRIC["per_class_auc + mean<br/>val + test<br/>baseline 0.8295 (frozen attn-pool)"]
+        LOSS --> OPT --> METRIC
+    end
+
+    PRE -->|"518x518 float32 CHW"| GCKPT
+    GCKPT -->|"pixel_values<br/>requires_grad backbone<br/>(frozen weights + trainable LoRA)"| RD
+    RD -->|"last_hidden_state<br/>B x 1370 x 768"| POOL
+    ATTN -->|"logits B x 14"| LOSS
+    SPLIT -->|"train/val/test indices"| TRAIN
+
+    classDef new fill:#374151,stroke:#f59e0b,color:#fef3c7
+    classDef exist fill:#1f2937,stroke:#6b7280,color:#e5e7eb
+    class PEFT,GCKPT new
+    class RD,POOL,ATTN,LOSS,OPT,METRIC,PRE,SPLIT,CSV,PNG exist

@@ -1,0 +1,58 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f2937','primaryTextColor':'#f3f4f6','lineColor':'#9ca3af'}}}%%
+flowchart LR
+    subgraph HW["RTX 5090 Blackwell sm_120 + Intel Core Ultra 9 285 (24C/24T) + Intel AI Boost NPU"]
+        direction TB
+    end
+
+    subgraph OPT["效能優化改動 (2026-06-29)"]
+        direction TB
+        C1["config.py<br/>NUM_WORKERS: 16 → min(8, cpu-4)=8<br/>+ PREFETCH_FACTOR=4<br/>+ TRAIN_BATCH=16<br/>(根因: --limit 災難)"]
+        C2["02/05 extract<br/>+ prefetch_factor=4<br/>+ persistent_workers"]
+        C3["04/06 probe<br/>+ bf16 autocast<br/>(_score + train loop)"]
+        C4["07 train_lora L3 重構<br/>grad-ckpt OFF (實測省 0 VRAM)<br/>+ 離線 518² uint8 快取 (11 腳本)<br/>+ drop_last + prefetch_factor=4<br/>+ per-epoch ckpt + --resume<br/>+ crash-safe (emergency.pt)<br/>(VRAM 6.77GB @ bs16)"]
+        V1["10_profile_vram<br/>實測 grad-ckpt on/off × bs<br/>→ grad-ckpt OFF 嚴格更優"]
+    end
+
+    subgraph OPT2["效能優化 Phase 2 (2026-07-01 深度分析)"]
+        direction TB
+        P1["config+07+15+infer<br/>cudnn.benchmark=True<br/>(TF32 已全開=唯一免費財)<br/>固定518²→autotune conv"]
+        P2["augment.py<br/>cv2.setNumThreads(0)<br/>修 --augment 路徑 8-worker<br/>×cv2 threads 超訂24核<br/>(離線11不import=保留多緒)"]
+        P3["15_eval_reproduce<br/>batch 32→64(前向only)<br/>+ --compile reduce-overhead<br/>(預設OFF護0.8458<br/>try/except退eager<br/>sm_120推論未驗證)"]
+        P4{"npy memmap cache?"}
+        P5["defer: 現有518²PNG cache<br/>已近GPU-bound(07 docstring)<br/>需Phase2 profile才動<br/>(根因導向不投機)"]
+        P4 -->|投報未知| P5
+    end
+
+    subgraph NPU["NPU 路徑 (研究邊界 — 已完成)"]
+        direction TB
+        N1["AttentionPool/MLP head<br/>→ torch.onnx.export"]
+        N2["OpenVINO Core<br/>compile(device='NPU')"]
+        N3["benchmark NPU vs CPU vs GPU(5090)<br/>latency / throughput"]
+        N4{"投報比?"}
+        N5["採用: head 推理卸載 NPU<br/>釋放 GPU 給訓練"]
+        N6["不採用 (實測結論)<br/>head 0.2ms=0.4%非瓶頸<br/>ONNX export 失敗<br/>NPU 留供邊緣部署"]
+        N1 --> N2 --> N3 --> N4
+        N4 -->|可行| N5
+        N4 -->|不可行| N6
+    end
+
+    subgraph EVAL["評估後不做 (記錄於 ADR)"]
+        direction TB
+        E1["async GPU→CPU copy<br/>02/05 .cpu().numpy()<br/>CPU-bound 場景無實質收益<br/>+ 正確性風險 > 收益"]
+        E2["bs≥48<br/>VRAM 19.8-26GB<br/>allocator 碎裂 thrashing<br/>3-6 img/s 災難"]
+    end
+
+    HW --> OPT
+    HW --> OPT2
+    HW --> NPU
+    V1 --> C4
+    OPT --> EVAL
+
+    classDef done fill:#065f46,stroke:#10b981,color:#ecfdf5
+    classDef todo fill:#7c2d12,stroke:#f59e0b,color:#fffbeb
+    classDef npu fill:#1e3a8a,stroke:#3b82f6,color:#eff6ff
+    class C1,C2,C3,C4,V1 done
+    class P1,P2,P3 done
+    class P4,P5 todo
+    class N1,N2,N3,N4,N5,N6 npu
+    class E1,E2 done

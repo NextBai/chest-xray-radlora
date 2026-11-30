@@ -1,0 +1,16 @@
+@media print {
+  .topbar, .panel--control, .doc-toolbar, .toast, .ollama-status, .model-status, .pipeline { display: none !important; }
+  body { background: white; }
+  .certificate {
+    box-shadow: none;
+    border: 1px solid #1A1A1A;
+    max-width: 100%;
+    animation: none;
+  }
+  .cert__stamp, .cert__corner { display: none; }
+  .cert__disclaimer { color: #1A1A1A; font-style: normal; }
+  .val--dx { color: #1A1A1A; }
+  /* 列印時水印更深(更明顯警示) */
+  .certificate::before { opacity: 0.18; color: #C73E1D; }
+  .review__actions, .btn--approve, .btn--dispute, .btn--save-draft { display: none !important; }
+}
