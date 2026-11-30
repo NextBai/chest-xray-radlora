@@ -27,7 +27,7 @@ statistics, **not clinically validated**, and must not be used for diagnosis.
 
 協定上的兩個誠實聲明：
 
-1. Youden 閾值是在 **test** 集上求得的，屬於「樂觀」的操作點，用於展示类别可分性；
+1. Youden 閾值是在 **test** 集上求得的，屬於「樂觀」的操作點，用於展示類別可分性；
    若要有部署意義的閾值，需在 val 上選閾值再於 test 評估（本專案未做，列於
    [`docs/reproduction.md`](reproduction.md) §9 的待辦）。
 2. headline 為 **image-level macro AUROC**，**不是 patient-level**，也不是外部獨立中心的
@@ -94,7 +94,7 @@ against the recorded 0.8462 (Δ −0.00003, bf16 noise). Validation peaked at 0.
   有明確形態學訊號；弱類（Infiltration、Pneumonia、Consolidation、Atelectasis）為瀰漫性、
   邊界不清的病灶，也正是 NLP 標籤噪音最重的類別（見 §8）。
 - Youden 閾值普遍偏低（0.08–0.41）且 **Recall 高、Precision 低**：這是疾病盛行率低於
-  10 % 时的必然結果，代表模型被推向「少漏抓」而非「少誤報」。
+  10 % 時的必然結果，代表模型被推向「少漏抓」而非「少誤報」。
 - Hernia 的 AUROC 高（0.9482）但陽性僅 86 張，樣本量不足以支撐該數字作為可靠估計。
 - F1 由 Youden 閾值下的 2×2 計數計算，未經閾值優化，因此低盛行率類別（Pneumonia F1 0.085）
   看起來比 AUROC 更差；兩者不可混為一談。
@@ -174,7 +174,7 @@ single-seed noise floor and is explicitly labelled as such.
 | 方向 | 結果 | 判定與後續 | 來源 |
 | --- | --- | --- | --- |
 | **DINOv3 ViT-L/16 frozen + attn-pool（g12）** | TEST **0.7923**、val 0.8185 | 較 Rad-DINO 凍結基線 **−0.0372**、較 LoRA 最佳 −0.051。網路影像 SSL 表徵在 CXR 上不如醫療領域預訓練；分支封存，程式碼保留但為 gated 模型，他人無法直接重跑 | `cache/results/dinov3_attnpool_g12.json`（產生腳本已歸檔、未隨倉發布） |
-| **Teacher soft-label（Rank 2）** | 兩跑 0.8422 / 0.8429 | 皆**低於**同配置基線 0.8433–0.8458，即自我蒸餾未見增益 → 中止該路線。先前的二元 gate（0.5 全滅、Youden+margin 全收）已確立為在 <10 % 盛行率下不适定 | `lora_r16_all_softlabel.json`、`lora_r16_all_softlabel_v2.json`、`teacher_correction.json`（腳本未隨倉發布） |
+| **Teacher soft-label（Rank 2）** | 兩跑 0.8422 / 0.8429 | 皆**低於**同配置基線 0.8433–0.8458，即自我蒸餾未見增益 → 中止該路線。先前的二元 gate（0.5 全滅、Youden+margin 全收）已確立為在 <10 % 盛行率下不適定 | `lora_r16_all_softlabel.json`、`lora_r16_all_softlabel_v2.json`、`teacher_correction.json`（腳本未隨倉發布） |
 | **GLoRI 14-query head** | −0.0008 / −0.0010 | 見 §5，方向不再重試（除非換更大 backbone） | 同上 |
 | **gradient checkpointing** | VRAM 完全不省（bs16 皆 6.77 GB）且較慢 | 預設關閉，保留 `--grad_ckpt` 開關 | `cache/results/vram_profile.json`、`docs/adr/ADR_lora_v2_robust_perf.md` |
 | **bs ≥ 48** | bs64：26.31 GB、**5.9 img/s**（allocator thrashing） | 鎖定 bs=16 | `vram_profile.json` |
@@ -224,7 +224,7 @@ PEFT + ViT configuration while costing throughput. One production run is ~88 min
 | `model_view_corrected_mean_auc` | **0.9445** | 若把嫌疑誤標翻轉後重新計算的「模型視角」AUROC |
 | `ceiling_holds` | true | 判定：天花板成立 |
 
-解讀與界線：0.9445 **不是**模型的真实臨床準確度，而是「若那些標籤是錯的、模型的排序會更好看」
+解讀與界線：0.9445 **不是**模型的真實臨床準確度，而是「若那些標籤是錯的、模型的排序會更好看」
 的反事實估算，不能與任何文獻指標直接比較。此分析（連同 §6 的 soft-label 失敗）促成作者在
 `docs/adr/ADR_nlp_ceiling_archive.md` 中決定**封存 0.8462 收工**，並指出唯一能突破的方向是
 取得 expert 標籤（CheXpert uncertainty、PadChest BBox 等外部信號），本倉未做。
