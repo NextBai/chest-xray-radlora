@@ -1,44 +1,53 @@
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f3a5f','primaryTextColor':'#fff','lineColor':'#6b7280'}}}%%
+%% scripts/ 分層藍圖（公開版）
+%% 對應實際檔案清單；archive/ 支線與部分 docs 藍圖未隨本倉發布，見 docs/results.md §6。
 graph TD
-    subgraph repo["NIH/ (repo root)"]
-        INFER["infer.py<br/>單張推論入口"]
-        CFG["src/config.py<br/>路徑常數+hyperparams"]
-        SRC["src/{data,models,eval}<br/>模組層 (不動)"]
-        SAMPLES["samples/<br/>00000013_005.png"]
+    subgraph repo["倉庫根"]
+        INFER["infer.py<br/>單張推論入口（复用 train 侧邏輯）"]
+        CFG["src/config.py<br/>路徑常數 + 超參數"]
+        SRC["src/{data,models,eval}<br/>模組層（腳本不互相 import）"]
+        TESTS["tests/test_smoke.py<br/>无需 GPU / 無需權重"]
     end
 
-    subgraph scripts["scripts/ (重構後)"]
+    subgraph scripts["scripts/"]
         direction LR
-        subgraph active["active 主目錄"]
-            DATA["data/<br/>extract_features<br/>extract_patches<br/>preprocess_lora_cache"]
-            TRAIN["train/<br/>train_lora (SOTA主線)"]
-            EVAL["eval/<br/>validate_features<br/>probe_mlp<br/>probe_attnpool<br/>eval_external<br/>eval_reproduce<br/>eval_supplementary<br/>nlp_ceiling_verify"]
-            TOOLS["tools/<br/>npu_benchmark<br/>profile_vram"]
-            DELIVER["deliver/<br/>archive<br/>package_final"]
+        subgraph active["發布的腳本"]
+            BOOT["00_install.(sh|bat)<br/>依 OS 選 CUDA index"]
+            DATA["data/<br/>preprocess_lora_cache<br/>extract_features<br/>extract_patches"]
+            TRAIN["train/<br/>train_lora（主線）"]
+            EVAL["eval/<br/>validate_features<br/>probe_mlp<br/>probe_attnpool<br/>eval_reproduce<br/>eval_external<br/>eval_supplementary<br/>nlp_ceiling_verify"]
+            TOOLS["tools/<br/>profile_vram<br/>npu_benchmark"]
+            DELIVER["deliver/<br/>archive · package_final<br/>（僅研究環境可用）"]
+            PUB["publish_to_inference.py<br/>訓練側 → 展示側同步"]
         end
-        subgraph arch["archive/ (廢棄方向 lineage)"]
-            DINO["dinov3_extract<br/>dinov3_probe"]
+        subgraph arch["未發布（已歸檔的負結果支線）"]
+            DINO["dinov3_extract / dinov3_probe"]
             SCRATCH["preprocess_scratch"]
-            NOISE["cleanlab_diagnostic<br/>teacher_correct"]
+            NOISE["cleanlab_diagnostic / teacher_correct"]
         end
     end
 
     subgraph docs["docs/"]
-        ADR["adr/<br/>ADR 累積 (歷史決策)"]
-        subgraph bp["blueprints/"]
-            BPA["active/<br/>lora,attnpool,glori,perf,restructure"]
-            BPZ["archive/<br/>dinov3,scratch (廢棄)"]
-        end
+        ADR["adr/<br/>歷史決策（現行路徑以 architecture.md 為準）"]
+        BP["blueprints/active/<br/>lora · attnpool · glori · perf · restructure"]
     end
 
+    BOOT -.安裝依賴.-> repo
     INFER --> CFG
-    active -.import.-> SRC
-    arch -.import.-> SRC
-    DATA --> TRAIN --> EVAL
+    DATA -->|"寫入 cache/index"| TRAIN
+    TRAIN -->|"cache/ckpt/&lt;tag&gt;"| EVAL
+    EVAL -->|"cache/results/*.json"| DOCS_NODE["docs/results.md 的數字來源"]
     TOOLS -.-> EVAL
     DELIVER -.打包.-> active
+    PUB -.複製產物.-> WEBCOPY["inference/ 展示側"]
+    active --> SRC
+    CFG --> SRC
+    TESTS --> SRC
+    arch -.僅留數值紀錄.-> EVAL
 
     classDef active fill:#1f3a5f,color:#fff
     classDef archive fill:#4a5568,color:#fff
-    class DATA,TRAIN,EVAL,TOOLS,DELIVER active
-    class DINO,SCRATCH,NOISE,BPZ archive
+    classDef ghost fill:#f5f5f5,stroke:#999,color:#333,stroke-dasharray:4 3
+    class BOOT,DATA,TRAIN,EVAL,TOOLS,DELIVER,PUB active
+    class DINO,SCRATCH,NOISE archive
+    class ADR,BP,DOCS_NODE,WEBCOPY ghost
