@@ -164,8 +164,8 @@ teacher-label experiment.
 | `--target` | `qv` | 生產 SOTA 需顯式 `--target all` |
 | `--grid` | 37 | A/B 後由 12 改為 37 |
 | `--augment` | 關閉 | 開啟後套 `src/data/augment.py: safe_augment`（旋轉 ±15°、gamma 0.8–1.2、亮度 ±15；**禁垂直翻轉**，避免 dextrocardia 非生理影像），僅套 train split |
-| `--grad_ckpt` | 关闭 | 實測 on/off VRAM 相同、只增 recompute |
-| `--compile` | 关闭 | sm_120 上 backward 與 CUDA Graphs 衝突，見 §5 |
+| `--grad_ckpt` | 關閉 | 實測 on/off VRAM 相同、只增 recompute |
+| `--compile` | 關閉 | sm_120 上 backward 與 CUDA Graphs 衝突，見 §5 |
 
 Checkpoint 策略（同檔）：每個 epoch 以 val mean AUROC 判斷是否覆寫
 `cache/ckpt/<tag>/best.pt`；同時寫 `latest.pt`（含 optimizer / scheduler / RNG，可
@@ -244,7 +244,7 @@ flowchart LR
 3. **輸出守衛**：`llm_service.py` 攔截重複迴圈輸出，並檢查語言（要求繁體中文，學術名詞白名單放行）。
 4. **反偽造設計**：`diagnosis_template.py` 與 `config_webapp.py` 的 `HOSPITAL` /
    `PHYSICIAN` 全部為**空白佔位**，不預填任何醫療機構或醫師資訊；產生的是
-   **模擬文件**，仅供研究展示與列印排版驗證，不得作為任何醫療證明。
+   **模擬文件**，僅供研究展示與列印排版驗證，不得作為任何醫療證明。
 5. **零雲端金鑰**：目前設定為純本機 Ollama（`OLLAMA_URL` 與 `OLLAMA_MODEL` 可用環境變數覆寫），
    不需要任何 API key。`OLLAMA_MODEL` 的預設標籤是作者環境的模型名稱，
    實際可用模型以使用者本機 Ollama 為準。
@@ -278,7 +278,7 @@ chest-xray-radlora/
 │   ├── data/                    preprocess_lora_cache / extract_features / extract_patches
 │   ├── tools/                   profile_vram / npu_benchmark
 │   └── deliver/                 archive / package_final（本機成果打包）
-├── tests/test_smoke.py          torch-free 結構測試（7 項）
+├── tests/test_smoke.py          torch-free 結構測試（8 項）
 ├── docs/                        本目錄：architecture / results / reproduction / dataset-sources
 │   ├── adr/                     歷史決策紀錄（A/B 結果、效能重構、標籤天花板）
 │   └── blueprints/active/       設計藍圖（Mermaid 原始檔）

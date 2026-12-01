@@ -47,7 +47,7 @@ On the official NIH test split (**image-level, n = 25,596**) this reaches **macr
 - **量化外部重抽包的資料洩漏效應**：5,606 張中 77 % 已被訓練／驗證看過（SEEN 0.9090），
   真正常規 hold-out 子群只有 **0.8117**（−0.032 vs NIH test）。來源：`eval_external_pack.json`、
   [`docs/results.md`](docs/results.md) §9。
-- **維持可交付的軟體品質**：公開發布樹 `pytest` 7 passed、推論端 33 passed、
+- **維持可交付的軟體品質**：公開發布樹 `pytest` 8 passed、推論端 33 passed、
   `python -m compileall -q .` exit 0（詳見 §6）。
 
 **English.** Six headline claims, each tied to a named artifact: reproduced 0.8462
@@ -81,7 +81,7 @@ flowchart LR
 
 1. **先凍結、再注入 LoRA**：基座全部 `requires_grad=False`，只訓練 q/k/v/o/fc 上的低秩矩陣
    與分類頭；因此單卡 bs16 只用 6.77 GB VRAM、104 img/s。
-2. **丟掉 CLS、保留 patch 空間性**：CLS 線性探针只有 0.8024，改吃 patch tokens 的
+2. **丟掉 CLS、保留 patch 空間性**：CLS 線性探針只有 0.8024，改吃 patch tokens 的
    attention pooling 直接到 0.8295（+0.0271）。
 3. **grid 37 而非 12**：池化是 frozen-cache 時代遺產，LoRA 路徑移除池化即零成本小勝
    （+0.0004，但已在單種子噪聲邊緣，見 §8）。
@@ -158,7 +158,7 @@ pip install -U "huggingface_hub[cli]"
 hf download LawrenceBai/radlora-chestxray14 best.pt --local-dir cache/ckpt/r16_all_aug_g37
 
 # 3) 執行：測試免 GPU；推論與評估需 GPU + 已授權的 NIH 資料
-pytest                                              # 預期 7 passed
+pytest                                              # 預期 8 passed
 python infer.py --image /path/to/your_cxr.png       # 自備影像（倉內不附示範圖）
 python scripts/eval/eval_reproduce.py --limit 64    # 縮量煙霧
 ```
@@ -176,7 +176,7 @@ no sample image ships with the repo).
 
 | Suite | 指令 | 實測結果 | 涵蓋 |
 | --- | --- | --- | --- |
-| 訓練端（torch-free） | `pytest` | **7 passed** | 14 類數量與順序、正規化常數 0.5307/0.2583、骨幹離線 fallback 存在、關鍵超參、`src/**/*.py` 語法 |
+| 訓練端（torch-free） | `pytest` | **8 passed** | 14 類數量與順序、正規化常數 0.5307/0.2583、骨幹離線 fallback 存在、關鍵超參、`src/**/*.py` 語法、倉內無 Coding Agent 檔 |
 | 推論端 | `cd inference/webapp && pytest` | **33 passed** | 設定常數、診斷書 14 類中英對照與渲染、斷路器三態與重試（20 項）、語言守衛、橋接測試 |
 | 全樹編譯 | `python -m compileall -q .` | **exit 0** | 所有 Python 檔案 |
 

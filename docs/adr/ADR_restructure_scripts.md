@@ -9,7 +9,7 @@
 研究過程中 scripts/ 以時間編號命名（`02_`、`07_`、`16_`…），到結案時出現四個問題：
 
 1. **編號衝突**：兩個不同的實驗共用 `16_` 前綴。
-2. **編號不語意**：序號反映的是「何時寫的」而非「做什麼」，凍結探针、訓練、評估與廢棄實驗
+2. **編號不語意**：序號反映的是「何時寫的」而非「做什麼」，凍結探針、訓練、評估與廢棄實驗
    混在同一序列裡。
 3. **廢棄方向散在主目錄**：DINOv3、from-scratch、cleanlab、teacher 校正等已證明無效或
    已飽和的腳本與主線並列，接手者無法辨識主線。
@@ -76,5 +76,5 @@ still reported, flagged as such), and only blueprints that map to shipped code a
 ## Verification
 
 - 全部腳本與 `src/` 通過 `py_compile`（公開版另跑 `python -m compileall -q .` → exit 0）。
-- `pytest`（倉庫根）7 passed、`cd inference/webapp && pytest` 33 passed。
+- `pytest`（倉庫根）8 passed、`cd inference/webapp && pytest` 33 passed。
 - `scripts/deliver/*` 仍只在具備 `cache/` 的研究環境可用（公開版刻意保留此限制並說明）。

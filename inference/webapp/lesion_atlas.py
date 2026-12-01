@@ -41,7 +41,7 @@ LESION_ATLAS: dict[str, dict[str, str]] = {
     "Emphysema": {
         "zh": "肺氣腫",
         "typical_sites": "兩側肺野廣泛分佈;以上肺野為主",
-        "imaging_features": "肺野透亮度增加、肺紋稀疏、過度擴張、橫膈扁平、胸骨後间隙增寬",
+        "imaging_features": "肺野透亮度增加、肺紋稀疏、過度擴張、橫膈扁平、胸骨後間隙增寬",
     },
     "Fibrosis": {
         "zh": "肺纖維化",
