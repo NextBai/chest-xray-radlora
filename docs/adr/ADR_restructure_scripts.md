@@ -75,6 +75,6 @@ still reported, flagged as such), and only blueprints that map to shipped code a
 
 ## Verification
 
-- 全部腳本與 `src/` 通过 `py_compile`（公開版另跑 `python -m compileall -q .` → exit 0）。
+- 全部腳本與 `src/` 通過 `py_compile`（公開版另跑 `python -m compileall -q .` → exit 0）。
 - `pytest`（倉庫根）7 passed、`cd inference/webapp && pytest` 33 passed。
 - `scripts/deliver/*` 仍只在具備 `cache/` 的研究環境可用（公開版刻意保留此限制並說明）。

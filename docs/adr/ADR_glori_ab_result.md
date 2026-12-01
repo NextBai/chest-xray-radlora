@@ -1,8 +1,12 @@
 # ADR: GLoRI Head A/B 否定 + grid=37 入庫
 
+> 歷史決策快照（2026-07-02）。現行檔案路徑以 `docs/architecture.md` 為準；
+> 本檔數值已於 2026-12-01 依 `cache/results/lora_ab_B_attnpool_g37.json` 與
+> `cache/results/lora_ab_C_glori_g37.json` 的 `per_class_auc` 重算校正。
+
 **Date:** 2026-07-02
 **Status:** Accepted
-**Related:** blueprint_glori_breakthrough.mmd, nih-sota-ceiling-2026
+**Related:** `docs/blueprints/active/blueprint_glori_breakthrough.mmd`、`docs/results.md` §5
 
 ## Context
 
@@ -21,9 +25,9 @@ SOTA 0.8458 四弱類（Infiltration0.714/Pneumonia0.756/Consolidation0.772/Atel
 
 ## Decision
 
-1. **方向 1（grid=37）入庫**：B 破基準 +0.0004，零成本（VRAM 11.6GB/83img/s 與 g12 同），13/14 類持平或升，val 最高 0.8748。根因驗證——pool 是 frozen-cache 遺產，LoRA 路徑移除即獲益。
+1. **方向 1（grid=37）入庫**：B 破基準 +0.0004，零成本（池化在 forward 之後，不增加顯存與吞吐；基準值見 `cache/results/vram_profile.json`：bs16 = 6.77 GB / 103.8 img/s），14 類中 11 升 3 降（降幅 ≤0.0007），val 最高 0.8748。根因驗證——pool 是 frozen-cache 遺產，LoRA 路徑移除即獲益。
 
-2. **方向 2（GLoRI 14 disease-specific query）否定**：C vs B 同 grid=37 換 glori 反 -0.0014。弱類 Infiltration/Atelectasis 理論兌現（+0.0025/+0.0031），但強類崩塌（Hernia -0.0109/Fibrosis -0.0078/Pneumonia -0.0040）——14 query 分流稀釋強類注意力，淨負。
+2. **方向 2（GLoRI 14 disease-specific query）否定**：C vs B 同 grid=37 換 glori 反 −0.0014。部分弱類如預期小幅改善（Atelectasis +0.0025、Infiltration +0.0019、Mass +0.0025），但另兩個弱類不升反降（Pneumonia −0.0056、Consolidation −0.0018），且高 AUROC 類明顯崩塌（Hernia −0.0121、Fibrosis −0.0079、Emphysema −0.0026）——14 query 分流稀釋了樣本充足類別的注意力，淨負。
 
 ## Tradeoffs / Consequences
 

@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 import cv2
 
-# ponytail: DataLoader spawns 8 workers; each imports this module and would
+# NOTE: DataLoader spawns 8 workers; each imports this module and would
 # spawn its own cv2 thread pool → oversubscribing the 24-core CPU on the
 # --augment path. Cap cv2 to single-threaded per worker (the ops here are
 # tiny per-image warps/LUTs; threads don't help and contend). Set at the cv2

@@ -163,7 +163,7 @@ teacher-label experiment.
 | `--lora_r` / `--lora_alpha` | 16 / 16 | 註：`src/config.py` 的 `LR=1e-3 / EPOCHS=20` 屬 linear-probe 支線，**非** LoRA 生產值 |
 | `--target` | `qv` | 生產 SOTA 需顯式 `--target all` |
 | `--grid` | 37 | A/B 後由 12 改為 37 |
-| `--augment` | 关闭 | 開啟後套 `src/data/augment.py: safe_augment`（旋轉 ±15°、gamma 0.8–1.2、亮度 ±15；**禁垂直翻轉**，避免 dextrocardia 非生理影像），僅套 train split |
+| `--augment` | 關閉 | 開啟後套 `src/data/augment.py: safe_augment`（旋轉 ±15°、gamma 0.8–1.2、亮度 ±15；**禁垂直翻轉**，避免 dextrocardia 非生理影像），僅套 train split |
 | `--grad_ckpt` | 关闭 | 實測 on/off VRAM 相同、只增 recompute |
 | `--compile` | 关闭 | sm_120 上 backward 與 CUDA Graphs 衝突，見 §5 |
 
@@ -224,7 +224,7 @@ flowchart LR
   UI["瀏覽器 / browser<br/>templates/index.html<br/>static/js/app.js"]
   UP["上傳 / upload<br/>POST /upload（≤16 MB, png/jpg/jpeg）<br/>每 IP 限流"]
   BR["模型單例 / bridge<br/>webapp/inference_bridge.py<br/>lazy-load + 暖啟"]
-  CORE["推論核心 / core<br/>infer.py build_model + predict<br/>（沿用訓練侧 src/）"]
+  CORE["推論核心 / core<br/>infer.py build_model + predict<br/>（沿用訓練側 src/）"]
   LLM["本地 VLM / Ollama<br/>webapp/llm_service.py<br/>POST /api/chat · images b64 · format schema"]
   RES["韌性層 / resilience<br/>ollama_resilience.py（circuit breaker + retry）<br/>ollama_status.py（背景健康檢查）"]
   TPL["模擬診斷書 / template<br/>diagnosis_template.py<br/>lesion_atlas.py（病灶位置知識）"]

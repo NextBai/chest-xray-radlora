@@ -5,7 +5,7 @@ on LVD-1689M web images with Gram Anchoring (addresses dense-feature
 degradation during long training → directly benefits patch-token attention-pool).
 
 Coexists with Rad-DINO (backbone.py); 區分命名不覆蓋前身. 階段 A = ViT-L/16
-frozen + AttentionPoolProbe. 漸進 A→B→C 由皇上聖裁 (B=ViT-7B, C=LoRA).
+frozen + AttentionPoolProbe. 漸進 A→B→C 由作者決策 (B=ViT-7B, C=LoRA).
 
 Key differences vs Rad-DINO (driven by config, not hardcoded):
   - embed_dim: 1024 (Rad-DINO 768) → head takes dim=1024 as a param, code unchanged

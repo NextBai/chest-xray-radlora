@@ -1,4 +1,8 @@
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f2937','primaryTextColor':'#f3f4f6','lineColor':'#9ca3af'}}}%%
+%% 本藍圖是 2026-07 的**實驗前規劃快照**（當時基線 0.8458），保留以呈現決策思路。
+%% 後續結果（2×2 對照，見 docs/results.md §5，來源 cache/results/lora_ab_*.json）：
+%%   A glori g12 = 0.8450 (−0.0008)   B attnpool g37 = 0.8462 (+0.0004)  ← 採用的生產配置
+%%   C glori g37 = 0.8448 (−0.0010)   → GLoRI 頭未通過，方向 1 中止；本藍圖的 todo 節點已結案
 flowchart TB
     subgraph CTX["瓶頸根因 (0.8458 SOTA)"]
         direction TB
@@ -20,7 +24,7 @@ flowchart TB
         I3["grid=37 零cache成本<br/>518² cache與grid無關<br/>grid=forward後pool<br/>37=不pool用全1369 token"]
     end
 
-    subgraph AB["A/B 實驗矩陣 (待皇上GPU空出)"]
+    subgraph AB["A/B 實驗矩陣 (待 GPU 空出)"]
         direction TB
         A1["基準: attnpool g12 = 0.8458"]
         A2["A: glori g12 (純head效果)"]

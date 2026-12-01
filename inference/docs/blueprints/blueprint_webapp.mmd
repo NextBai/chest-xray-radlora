@@ -6,15 +6,18 @@ flowchart TB
   subgraph BROWSER["前端 (瀏覽器)"]
     UI["templates/index.html<br/>非陽春設計:拖放上傳 + 進度時序 +<br/>14類機率條 + 擬真診斷書卡片"]
     JS["static/js/app.js<br/>Socket.IO client + fetch 上傳 +<br/>即時渲染診斷書"]
-    CSS["static/css/style.css<br/>設計 token + 醫用潔淨風 +<br/>列印友好 @media print"]
+    CSS["static/css/<br/>tokens.css · base.css · components.css · print.css<br/>設計 token + 醫用潔淨風 + 列印友好 @media print"]
   end
 
   subgraph FLASK["後端 (Flask + SocketIO)"]
     APP["app.py<br/>HTTP 路由 + SocketIO 事件<br/>進度推送: model_loading→infer→ollama→done"]
     BRIDGE["inference_bridge.py<br/>模型單例 lazy-load<br/>封裝 infer.build_model/predict"]
     LLM["llm_service.py<br/>Ollama 原生 API 封裝<br/>多模態: 影像b64 + 推論結果 → 診斷書 JSON"]
-    TPL["diagnosis_template.py<br/>台灣診斷書欄位定義 +<br/>渲染成結構化 dict"]
-    CFG["config_webapp.py<br/>硬編碼設定 (model/tag/醫院)<br/>env 優先 + hardcoded 預設,無 API key"]
+    TPL["diagnosis_template.py<br/>台灣診斷書欄位定義 +<br/>渲染成結構化 dict（醫院／醫師欄空白佔位）"]
+    ATLAS["lesion_atlas.py<br/>14 類典型位置知識庫<br/>（供 LLM 定位先驗，非規則引擎）"]
+    RESIL["ollama_resilience.py<br/>斷路器 CLOSED/OPEN/HALF_OPEN + 重試"]
+    HEALTH["ollama_status.py<br/>背景 15s ping，與斷路器解耦"]
+    CFG["config_webapp.py<br/>硬編碼設定 (model/tag/限制)<br/>env 優先 + hardcoded 預設，無 API key"]
   end
 
   subgraph CORE["既有推論核心 (不動)"]
@@ -24,7 +27,7 @@ flowchart TB
   end
 
   subgraph EXT["外部服務"]
-    OLLAMA["本地 Ollama<br/>gemma4:26b-a4b-it-qat<br/>(多模態生成,vision)"]
+    OLLAMA["本地 Ollama<br/>模型標籤由 OLLAMA_MODEL 覆核<br/>(作者環境為 gemma4:26b-a4b-it-qat, vision)"]
   end
 
   %% ── 資料流 ──
@@ -38,9 +41,12 @@ flowchart TB
   BRIDGE -- "6. 14-d 機率 + Youden 二值" --> APP
   APP -- "7. emit inference_result" --> JS
   APP -- "8. generate(img_bytes, findings)" --> LLM
-  LLM -- "9. POST /api/chat (images:b64 + format:schema)" --> OLLAMA
+  ATLAS -.定位先驗.-> LLM
+  LLM -- "9. POST /api/chat (images:b64 + format:schema)" --> RESIL
+  RESIL --> OLLAMA
   OLLAMA -- "10. 結構化 JSON" --> LLM
-  LLM -- "11. 守衛(重複迴圈/簡體字)→JSON" --> APP
+  HEALTH -.15s ping.-> OLLAMA
+  LLM -- "11. 守衛(重複迴圈/語言純度)→JSON" --> APP
   APP -- "12. 套台灣模板" --> TPL
   TPL -- "13. 診斷書 dict" --> APP
   APP -- "14. emit diagnosis_complete" --> JS
@@ -50,7 +56,11 @@ flowchart TB
   CFG -.-> BRIDGE
   CFG -.-> LLM
   CFG -.-> TPL
+  CFG -.-> RESIL
+  CFG -.-> HEALTH
 
   %% ── 風險點標註 ──
   classDef risk fill:#fff3cd,stroke:#d39e00,color:#7a5c00
+  classDef data fill:#e6f4ea,stroke:#2f855a,color:#22543d
   class OLLAMA risk
+  class ATLAS data

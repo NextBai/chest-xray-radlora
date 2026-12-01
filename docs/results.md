@@ -149,13 +149,17 @@ in §5 as noise-edge.
 
 結論（與 `docs/adr/ADR_glori_ab_result.md` 一致）：
 
-- **grid 37 入庫**：零額外成本（VRAM 與吞吐與 g12 相同），13/14 類持平或微升。
-  根因：`grid=12` 的池化是 frozen-cache 時代（float16 patch 快取 ~25 GB）的遺產，
+- **grid 37 入庫**：零額外成本（池化發生在 forward 之後，不影響顯存與吞吐；實測基準見
+  `vram_profile.json`：bs16 = 6.77 GB / 103.8 img/s）。依 B 對基準的 per-class 差值，
+  14 類中 **11 升 3 降**，且降幅 ≤0.0007、最大升幅 +0.0016（Pneumonia）——增益極小但方向一致。
+  根因：`grid=12` 的池化是 frozen-cache 時代（float16 patch 特徵快取 ~24 GB，見
+  `scripts/deliver/archive.py` 頂部記錄）的遺產，
   LoRA 路徑改用 518² 影像快取後池化只是純資訊損失。
 - **GLoRI 否定**：同 grid 換 14 疾病專屬 query 反而 **−0.0014（C − B）**。依
-  `lora_ab_C_glori_g37.json` 與 B 的 per-class 差值：弱類如預期小幅改善
-  （Atelectasis +0.0025、Mass +0.0025、Infiltration +0.0019），但強類崩得更多
-  （Hernia −0.0121、Fibrosis −0.0079、Pneumonia −0.0056）。
+  `lora_ab_C_glori_g37.json` 與 B 的 per-class 差值：部分弱類如預期小幅改善
+  （Atelectasis +0.0025、Mass +0.0025、Infiltration +0.0019），但另兩個弱類不升反降
+  （Pneumonia −0.0056、Consolidation −0.0018），高 AUROC 類崩得更多
+  （Hernia −0.0121、Fibrosis −0.0079）。
   14 個 query 稀釋了單共享 query 的注意力集中度，在 ViT-B 等級表徵下淨值為負。
 - **單種子警告**：+0.0004 小於同配置重跑的差異尺度（§4 #5 vs #6 = 0.0001，
   且 val 差異達 0.0003），作者在原 ADR 中已註明「需多種子驗證才改預設」。本倉照實呈現，
@@ -217,7 +221,7 @@ PEFT + ViT configuration while costing throughput. One production run is ~88 min
 
 | 指標 | 值 | 意義 |
 | --- | --- | --- |
-| `corr_train_noisy_vs_test_auc` | **−0.697** | 訓練集该类噪音陽性率與 test AUROC 呈中度負相關：標籤越髒，AUROC 越低 |
+| `corr_train_noisy_vs_test_auc` | **−0.697** | 訓練集該類噪音陽性率與 test AUROC 呈中度負相關：標籤越髒，AUROC 越低 |
 | `corr_strong_disagree_vs_test_auc` | 0.436 | 「模型強烈反對標籤」的比例與 AUROC 正相關 |
 | `mean_strong_support_pct` | 0.0 | 模型幾乎從不「強烈支持」標籤以外的判讀 → 模型是被標籤塑形的函數 |
 | `n_flipped_suspects` | 6,509 | 依規則挑出的嫌疑誤標筆數 |

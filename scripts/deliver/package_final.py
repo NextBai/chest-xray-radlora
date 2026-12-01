@@ -5,10 +5,12 @@ Copies code + SOTA checkpoint (r16_all_aug_g37, TEST 0.8462) + A/B control
 NIH_raddino_lora_final_YYYYMMDD, EXCLUDING rebuildable large caches (lora_imgs 12G,
 raw NIH 45G+), the 8 historical ckpt tags, latest.pt, and __pycache__.
 
-Lineage preserved: frozen attn-pool 0.8295 -> LoRA qv 0.8378 -> all-linear 0.8433
--> aug 0.8458 -> grid=37 0.8462 (SOTA, beats Ark+ 0.8443). NLP label ceiling
-verified (corr -0.699, corrected 0.9443) -> archived; C-path (expert labels) is
-the unexplored breakthrough direction.
+Lineage preserved (數值來自 cache/results/*.json，見 docs/results.md §4):
+frozen attn-pool 0.8295 -> LoRA qv+cosine 0.8421 -> all-linear 0.8433
+-> +augment 0.8458 -> grid=37 0.8462 (best in this project). NLP label ceiling
+verified (corr -0.697, model-view corrected 0.9445, 6,509 suspect flips,
+nlp_ceiling_verify.json) -> archived; C-path (expert labels) is the unexplored
+direction.
 
 Run after research conclusion to preserve the final state as a tidy, portable
 artifact separate from the working caches.
@@ -45,6 +47,8 @@ INCLUDE = [
     ("cache/index", "*"),                # image_index.pkl (filename→path map)
     ("cache/figs", "*.png"),             # publication figs
 ]
+# 註：舊版此處曾包含 (".git", "**/*") 以保留完整 commit 歷史。公開版移除——.git
+# 內含作者 Email、本機遠端設定與歷史路徑，屬不應隨成果包散布的個人資訊。
 
 # Hard-exclude even if a glob catches them (by name).
 EXCLUDE_NAMES = {"latest.pt", "emergency.pt", "__pycache__"}

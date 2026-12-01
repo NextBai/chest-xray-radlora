@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -48,7 +49,8 @@ from eval.probe import per_class_auc
 DEVICE = "cuda"
 GRID = 12
 DEFAULT_TAG = "r16_all_cosine"
-PACK_DEFAULT = Path(r"C:<LOCAL_PATH>")
+# 測試包屬 NIH 衍生資料、不入倉：以 CXR_PACK_DIR 或 --pack_dir 指定（無任何本機絕對路徑預設值）
+PACK_DEFAULT = Path(os.environ.get("CXR_PACK_DIR", "CXR_Test_Pack"))
 RAD_DINO_LORA_BEST = 0.8433  # NIH 25596-test mean AUROC, for HELD-OUT ref
 
 

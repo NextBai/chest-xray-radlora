@@ -1,11 +1,11 @@
 """LLM 服務 — 本地 Ollama 單一後端。
 
-皇上諭旨(2026-07-02):純本地 Ollama(gemma4:26b-a4b-it-qat,vision capability),
+設計決策(2026-07-02):純本地 Ollama(gemma4:26b-a4b-it-qat,vision capability),
 移除雲端 Gemini fallback 與 API key。Ollama 失敗即 raise,由上層 _process 報錯。
 
 單一真源:
   - build_prompt(findings) 為唯一 prompt 來源,避免漂移。
-  - 權重原則(皇上諭旨):推論模型結果 > 圖片視覺判讀。推論的陽性/陰性判定為主要
+  - 權重原則(設計決策):推論模型結果 > 圖片視覺判讀。推論的陽性/陰性判定為主要
     診斷依據,影像僅供輔助描述特徵,不得推翻推論判定。
 
 Ollama 原生 API(免 ollama Python 套件,用已安裝之 requests):
@@ -74,7 +74,7 @@ _NON_CJK_NON_ASCII = re.compile(r"[぀-ゟ゠-ヿ㐀-䶿가-힯]")
 def _lang_violation(text: str) -> str | None:
     """回傳違規原因字串(若符合語言規範),否則 None。
 
-    規則(2026-07-27 皇上諭旨:除學術名詞外,一律繁體中文):
+    規則(2026-07-27 設計決策:除學術名詞外,一律繁體中文):
       1. 簡體字特徵字 → 違規
       2. 連續 3 個以上英文字(非白名單)→ 違規
       3. 出現非中英文字(日韓等)→ 違規
@@ -191,7 +191,7 @@ def _ollama_generate(image_b64: str, prompt: str) -> dict[str, Any]:
         content = resp.json()["message"]["content"]
         parsed = json.loads(content)   # format=schema 保證為合法 JSON
         # 輸出守衛:重複迴圈偵測即 raise(純 Ollama 無 fallback,由上層報錯)。
-        # ponytail: 簡體字 gate 已依皇上諭旨移除(無 fallback 下攔截即終止,不放行)。
+        # NOTE: 簡體字 gate 已依設計決策移除(無 fallback 下攔截即終止,不放行)。
         for field in ("impression", "report", "recommendation"):
             val = parsed.get(field, "")
             if _has_repetition(val):
@@ -200,7 +200,7 @@ def _ollama_generate(image_b64: str, prompt: str) -> dict[str, Any]:
             violation = _lang_violation(val)
             if violation:
                 logger.warning(f"語言純度警告於 {field}:{violation}")
-        # ponytail: 只取 schema 所需欄位,避免模型多輸出雜項
+        # NOTE: 只取 schema 所需欄位,避免模型多輸出雜項
         return {k: parsed[k] for k in ("impression", "report", "recommendation", "severity")
                 if k in parsed}
 

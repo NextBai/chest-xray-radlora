@@ -1,6 +1,6 @@
 """推論橋接測試的環境門檻:需要 torch 與實際權重,否則跳過而非失敗。
 
-倉庫公開發布時刻意不包含權重(.pt/.pth 由 Hugging Face 分发)。本 conftest
+倉庫公開發布時刻意不包含權重（.pt/.pth 由 Hugging Face 分發）。本 conftest
 讓 torch-free 的核心 CI job 保持綠燈;要跑橋接測試請先下載權重並設定
 CXR_MODEL_PACK(或把權重放回預設 cache 位置)。
 """

@@ -57,7 +57,7 @@ RAD_DINO_STD = (0.2583, 0.2583, 0.2583)
 # ── DINOv3 (frozen feature extractor, 階段 A — 2026-06-30) ────────────────
 # Meta AI 2025-08 SSL foundation model (Gram Anchoring, LVD-1689M web images).
 # 與 Rad-DINO 並存, 區分命名不覆蓋前身. 階段 A = ViT-L/16 frozen + attn-pool.
-# gated model: 須皇上本人 HF 同意 Meta 條款才能下載權重.
+# gated model: 須模型授權方本人於 HF 接受 Meta 條款後才能下載權重.
 DINOv3_ID = "facebook/dinov3-vitl16-pretrain-lvd1689m"
 DINOv3_EMBED_DIM = 1024            # ViT-L hidden_size (Rad-DINO=768)
 DINOv3_PATCH = 16                  # patch size (Rad-DINO=14)

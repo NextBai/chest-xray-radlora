@@ -1,6 +1,6 @@
 """WebAPP 硬編碼設定 — 學術研究驗證用。
 
-皇上諭旨:硬編碼即可,禁止命令行參數。Ollama 連線(URL/MODEL)採環境變數優先
+設計決策:硬編碼即可,禁止命令行參數。Ollama 連線(URL/MODEL)採環境變數優先
 + 硬編碼預設,方便替換模型不動碼。純本地推論與生成,無雲端 API key。
 
 所有路徑與超參數在此單點定義,其餘模組一律從此匯入,不 hardcode。
@@ -40,7 +40,7 @@ CKPT_TAG = "r16_all_aug_g37"   # SOTA 0.8462 (attnpool g37)
 DEVICE = "cuda"
 
 # ── LLM 後端(純本地 Ollama)─────────────────────────────────────────────
-# 皇上諭旨(2026-07-02):移除雲端 Gemini fallback,純本地 Ollama,無 API key。
+# 設計決策(2026-07-02):移除雲端 Gemini fallback,純本地 Ollama,無 API key。
 # Ollama 0.30.10 + gemma4:26b-a4b-it-qat(vision capability)。
 # 原生 API:POST http://localhost:11434/api/chat,images:[b64] + format:schema。
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")

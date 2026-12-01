@@ -76,6 +76,38 @@ NIH ChestX-ray14 需自行向 NIH 申請授權，**不隨倉庫發布**。步驟
 **English.** Point the repo-relative `NIH-chest-xray/` folder at your authorized copy, or
 pass `--data_root`. No absolute local paths belong in the code.
 
+### 3.1 先對數，再訓練 / Count the corpus before you train
+
+官方分卷是 zip，而**截斷的 zip 不會報錯，它只會解到一半就停**：解壓結果是該卷檔名的連續
+前綴，最後一個 case 往往只剩 `_000.png`，前面的 case 一個都不缺——所以看起來「檔案都在、
+目錄很整齊」。我們在一次研究資產移轉中實測到 12 支卷裡有 11 支停在 4,010–4,070 張
+（唯獨一支是滿的 10,000 張），總數 54,460／112,120，而訓練管線全程沒有一句抱怨，
+只是默默用不到一半的影像去擬合標籤。
+
+所以在建立快取之前，先把數量量起來：
+
+```bash
+find NIH-chest-xray -name '*.png' | wc -l                    # 期望 112120
+for d in NIH-chest-xray/images_*/; do
+  printf '%s %s\n' "$(basename "$d")" "$(find "$d" -name '*.png' | wc -l)"
+done                                                          # 見下方期望值
+```
+
+期望值：`images_001` = 4,999、`images_002`–`images_011` 各 10,000、`images_012` = 7,121。
+逐卷對不上時，重新取得該卷的**官方 zip 原件**並用 `unzip -t` 驗 CRC、比對檔案大小；
+只重跑一次解壓是不會補回來的。索引側同樣要對：`src/data/labels.py: build_image_index()`
+產出的長度必須是 112,120，否則 §6／§7 依賴的 77,988／8,536／25,596 三個 split 數字會跟著掉，
+而 `docs/results.md` 的指標就失去可比性。
+
+**English.** A truncated archive never fails loudly: you get a contiguous prefix of that
+volume's entries — every case intact except the last, which is cut mid-series. In one asset
+migration we measured 11 of 12 volumes stopped at 4,010–4,070 PNGs (one held the full
+10,000), i.e. 54,460 of 112,120 images, while the training pipeline stayed silent and simply
+fitted labels on less than half the corpus. Count before caching, and if a volume is short,
+re-acquire the official zip and test it with `unzip -t` — re-extracting the same truncated
+archive will not recover anything. `build_image_index()` must report 112,120 entries, or the
+77,988／8,536／25,596 splits quoted throughout this file no longer describe what you trained on.
+
 ---
 
 ## 4. 取得權重 / Get the weights
@@ -252,9 +284,12 @@ export OLLAMA_URL=http://localhost:11434
    因此以靜態流程說明 + 可複製指令取代。
 4. **`--production` 不會真的換伺服器**：它只印出 gunicorn 提示並繼續用 Flask dev server；
    安全標頭由 `app.py: _set_security_headers()` 自行設定（CSP、`X-Frame-Options` 等），
-   `flask-talisman` 列在依賴中但主應用程式未使用。
+   `flask-talisman` 列在依賴中但主應用程式未使用。另注意該提示字串建議的
+   `socketio.GeventSocketIOWorker` 與本應用的 `async_mode="threading"` 不一致——
+   若要真的用 gunicorn，應改用 `--worker-class gthread --threads N`，否則 Socket.IO
+   進度推送不會動作（此處只印字串、不會執行，故不影響本倉測試）。
 5. `install_local.sh` / `install_local.bat` 原本以 editable install 指向舊研究佈局的訓練側
-   目錄（本倉無該路径且根目錄無 packaging 檔，會直接失敗），現已改為安裝
+   目錄（本倉無該路徑且根目錄無 packaging 檔，會直接失敗），現已改為安裝
    `requirements_webapp.txt` 並檢查推論核心是否可解析。展示側不需要額外安裝訓練側套件：
    `inference_bridge.py` 會把倉庫根與 `src/` 加進 `sys.path`。
 

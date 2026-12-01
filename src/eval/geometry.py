@@ -5,9 +5,10 @@ Two complementary measures on the cached trainval embeddings:
   per_class_separation  — cosine geometry, one-vs-rest per class:
                            between(positives<->negatives) / within(positives).
   same_patient_vs_random — RAW L2 distance reproducing the A/B sanity metric
-                           (memory clahe-lungma<REDACTED_TOKEN>:
+                           from an earlier CLAHE / lung-masking comparison
+                           (作者本機歷史記錄，未隨倉附上證據檔):
                            baseline same-patient ~11.69, random ~17.75,
-                           separation ~1.52). Confirms the delivered baseline.
+                           separation ~1.52. Confirms the delivered baseline.
 """
 from __future__ import annotations
 

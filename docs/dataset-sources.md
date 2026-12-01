@@ -30,6 +30,9 @@ bound by NIH's access terms and far exceed free hosting quotas. You download the
 2. 下載 12 個影像分卷與 3 個 CSV／list 檔。
 3. 解壓到倉庫根的 `NIH-chest-xray/`（見 `src/config.py: DATA_ROOT`），或於評估腳本用
    `--data_root` 指定。
+4. **解壓完先對數**：12 支卷應為 4,999／10,000×10／7,121，合計 112,120。截斷的 zip 只會
+   留下連續前綴而不報錯，數量不足請重新取得該卷原件並 `unzip -t` 驗 CRC，
+   檢查指令與案例見 [`docs/reproduction.md`](reproduction.md) §3.1。
 
 **English.** Request access through NIH's official channel and accept whatever terms are in
 force at download time — they change, and a mirror's copy does not transfer your
@@ -120,7 +123,7 @@ API key, and secrets are git-ignored.
 
 ## 6. 免責聲明 / Disclaimer
 
-本倉與相關產物（包含推論展示中render 出的診斷書樣式）**僅供學術研究與方法驗證**，
+本倉與相關產物（包含推論展示中 render 出的診斷書樣式）**僅供學術研究與方法驗證**，
 **不是醫療器材**，未經過任何監管單位的審查或核可，**不得用於臨床診斷、治療決策或健康篩檢**。
 任何使用者自行承擔使用風險；程式輸出的數值不應被解讀為醫療建議。
 

@@ -28,9 +28,8 @@ REPO = Path(__file__).resolve().parents[2]
 # (path relative to repo, include pattern) — directories are walked.
 INCLUDE = [
     ("src", "**/*.py"),
-    ("scripts", "*.py"),
-    ("docs", "*"),                       # .mmd + .md
-    (".claude", "CLAUDE.md"),
+    ("scripts", "**/*.py"),             # 遞迴：data/train/eval/tools/deliver 子目錄
+    ("docs", "**/*"),                   # .mmd + .md（含 adr/、blueprints/）
     ("cache/ckpt/r16_all_cosine", "best.pt"),
     ("cache/ckpt/r16_all_cosine", "history.json"),
     ("cache/ckpt/r16_qv_cosine", "best.pt"),

@@ -3,7 +3,7 @@
 %% 對應實際檔案清單；archive/ 支線與部分 docs 藍圖未隨本倉發布，見 docs/results.md §6。
 graph TD
     subgraph repo["倉庫根"]
-        INFER["infer.py<br/>單張推論入口（复用 train 侧邏輯）"]
+        INFER["infer.py<br/>單張推論入口（復用訓練側邏輯）"]
         CFG["src/config.py<br/>路徑常數 + 超參數"]
         SRC["src/{data,models,eval}<br/>模組層（腳本不互相 import）"]
         TESTS["tests/test_smoke.py<br/>无需 GPU / 無需權重"]

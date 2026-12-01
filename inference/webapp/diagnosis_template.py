@@ -13,7 +13,7 @@ from typing import Any
 from config_webapp import HOSPITAL, PHYSICIAN
 
 # ── 14 類中英文對照(與 src/config.CLASSES_14 順序一致)────────────────
-# ponytail: 順序刻意與 CLASSES_14 對齊,避免另建對照表時錯位。
+# NOTE: 順序刻意與 CLASSES_14 對齊,避免另建對照表時錯位。
 CLASS_ZH: dict[str, str] = {
     "Atelectasis": "肺擴張不全",
     "Cardiomegaly": "心臟擴大",

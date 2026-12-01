@@ -1,6 +1,6 @@
 """14 類胸部 X 光病灶典型位置知識庫 — 供 LLM 定位推理用。
 
-皇上諭旨(2026-07-02):Findings 應將推論結果與影像一起傳給 Agent 做圖像識別定位,
+設計決策(2026-07-02):Findings 應將推論結果與影像一起傳給 Agent 做圖像識別定位,
 並給予病灶一般發生位置的知識庫,Agent 依信心度回應。
 
 本知識庫提供每類病灶在 CXR 上的典型發生位置與影像特徵,作為 LLM 定位推理的
@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 # 14 類病灶典型位置與影像特徵(中英對照與 CLASSES_14 對齊)
-# ponytail: 純資料 dict,單一真源,前後端共用。醫學描述力求精確但簡潔。
+# NOTE: 純資料 dict,單一真源,前後端共用。醫學描述力求精確但簡潔。
 LESION_ATLAS: dict[str, dict[str, str]] = {
     "Atelectasis": {
         "zh": "肺擴張不全",
