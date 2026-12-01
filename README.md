@@ -34,7 +34,11 @@ On the official NIH test split (**image-level, n = 25,596**) this reaches **macr
 ## 2. 重點成果 / Key Results
 
 - **重建 0.8462 test macro AUROC**（image-level，官方 NIH test n = 25,596，seed 42），
-  以 `best.pt` 重跑得 0.8461682，與記錄值差 −0.00003。來源：`eval_reproduce.json`。
+  以 `best.pt` 重跑得全精度 **0.8461682051163447**，與同 run 訓練端記錄的
+  `test_mean_auc` 逐位相同；−0.00003 只出現在跟四捨五入值 `target_auc` 0.8462 的比較上，
+  屬四捨五入差而非數值抖動。來源：`eval_reproduce.json` 與
+  `lora_ab_B_attnpool_g37.json`（兩份 JSON 都含 per-image 陣列，未隨倉發布，
+  欄位值原封引用在 [`docs/results.md`](docs/results.md) §2）。
 - **完成 11 組消融與對照**，含 4 條明確失敗路線（GLoRI 14-query head、teacher soft-label、
   DINOv3 ViT-L 骨架、ONNX/OpenVINO 移植），全部附數值與判定。來源檔清單見
   [`docs/results.md`](docs/results.md) §6、§11。
@@ -51,7 +55,8 @@ On the official NIH test split (**image-level, n = 25,596**) this reaches **macr
   `python -m compileall -q .` exit 0（詳見 §6）。
 
 **English.** Six headline claims, each tied to a named artifact: reproduced 0.8462
-(Δ −0.00003), 11 ablations including 4 documented failures, the full per-class AUROC /
+(0.8461682051163447 at full precision — digit for digit the training record's
+`test_mean_auc`), 11 ablations including 4 documented failures, the full per-class AUROC /
 Youden spread with its mechanism, the −0.697 label-noise correlation that stopped the
 architecture arms race, and a measured 0.0973 seen-vs-held-out leakage gap on an external
 resample pack.

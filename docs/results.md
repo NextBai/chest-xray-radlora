@@ -50,18 +50,23 @@ not patient-level, not an external prospective validation.
 | --- | --- | --- |
 | `checkpoint_tag` | `r16_all_aug_g37` | LoRA rank 16 · all-linear · augment ON · grid 37 |
 | `test_n` | **25,596** | 官方 NIH test 影像數 |
-| `target_auc` | 0.8462 | 訓練run記錄值（四捨五入至小數點後 4 位） |
-| `reproduced_mean_auc` | **0.8461682** | 以 `best.pt` 重跑 test 的實測值 |
-| `macro_auc` | 0.8461682 | 與上同（14 類平均） |
+| `target_auc` | 0.8462 | 訓練 run 記錄值（四捨五入至小數點後 4 位） |
+| `reproduced_mean_auc` | **0.8461682051163447** | 以 `best.pt` 重跑 test 的實測值（全精度） |
+| `macro_auc` | 0.8461682051163447 | 與上同（14 類平均） |
 | `micro_auc` | 0.8845131 | 展開 N×14 後的 micro-AUROC |
 | `elapsed_sec` | 206.4 | 單張 RTX 5090 全量評估耗時 |
 
-重現差異 Δ = −0.00003（相對宣稱值），屬 bf16 前向的數值抖動範圍。訓練端同 run 的
-val 最佳值為 **0.8748 @ epoch 3**（來源 `cache/results/lora_ab_B_attnpool_g37.json` 的
+重現差異 Δ = −0.00003 只出現在跟 `target_auc` 0.8462（四位四捨五入）相比時；拿全精度比，
+同 run 訓練端 `cache/results/lora_ab_B_attnpool_g37.json` 的 `test_mean_auc` 就是
+**0.8461682051163447**，與重跑值逐位相同，所以這不是 bf16 前向的數值抖動，而是引用時
+取的位數不同。訓練端同 run 的 val 最佳值為 **0.8748 @ epoch 3**（同檔的
 `val_mean_auc`、`best_epoch`）。
 
-**English.** Re-scoring `best.pt` on the full official test set reproduces 0.8461682
-against the recorded 0.8462 (Δ −0.00003, bf16 noise). Validation peaked at 0.8748 @ epoch 3.
+**English.** The Δ −0.00003 only exists against `target_auc` 0.8462, which is the
+4-decimal rounding. At full precision the same run's training record
+(`cache/results/lora_ab_B_attnpool_g37.json`, `test_mean_auc`) is **0.8461682051163447** —
+digit for digit what the re-score produces — so the gap is a difference in quoted
+precision, not bf16 forward jitter. Validation peaked at 0.8748 @ epoch 3 in that same file.
 
 ---
 

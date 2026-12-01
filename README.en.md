@@ -33,8 +33,12 @@ i.e. **+0.0167** over the frozen attention-pooling baseline of 0.8295
 ## 2. Key Results
 
 - **Reproduced 0.8462 test macro AUROC** (image-level, official NIH test, n = 25,596,
-  seed 42): re-scoring `best.pt` gives 0.8461682, Δ = −0.00003 vs the recorded value.
-  Source: `eval_reproduce.json`.
+  seed 42): re-scoring `best.pt` gives the full-precision **0.8461682051163447**, digit for
+  digit the `test_mean_auc` recorded by the same training run; the −0.00003 only appears
+  against the 4-decimal rounded `target_auc` 0.8462, so it is a rounding artefact rather
+  than numerical jitter. Sources: `eval_reproduce.json` and `lora_ab_B_attnpool_g37.json`
+  (both carry per-image arrays and are not shipped; the fields are quoted verbatim in
+  [`docs/results.md`](docs/results.md) §2).
 - **11 ablation/contrast runs, including 4 clearly failed routes** (GLoRI 14-query head,
   teacher soft-labels, DINOv3 ViT-L backbone, ONNX/OpenVINO export) — all with numbers and
   the decision they produced. Inventory in [`docs/results.md`](docs/results.md) §6, §11.
