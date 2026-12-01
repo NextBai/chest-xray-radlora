@@ -182,7 +182,10 @@ a real checkpoint, so `inference/webapp/tests/conftest.py` skips them via
 `collect_ignore_glob` instead of failing: the 33-passed figure therefore **excludes** the
 bridge tests, which only execute in an environment that has both. CI
 (`.github/workflows/ci.yml`) runs two jobs: `core` installs pytest only and executes
-`compileall` plus the training suite; `inference` additionally installs a CPU torch wheel
+`compileall`, the training suite and the **Traditional-Chinese glyph gate**
+(`python tools/zh_variant_scan.py`, which scans every text file in the tree — `.md`, `.py`,
+`.mmd`, `.yml`, extensionless files such as `.gitignore` and `LICENSE` — and exits 1 on any
+simplified-only codepoint); `inference` additionally installs a CPU torch wheel
 with numpy/pillow/requests and runs the webapp suite.
 
 **English.** State the skip condition whenever quoting "33 passed" — it is a property of the

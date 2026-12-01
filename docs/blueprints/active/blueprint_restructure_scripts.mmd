@@ -6,7 +6,7 @@ graph TD
         INFER["infer.py<br/>單張推論入口（復用訓練側邏輯）"]
         CFG["src/config.py<br/>路徑常數 + 超參數"]
         SRC["src/{data,models,eval}<br/>模組層（腳本不互相 import）"]
-        TESTS["tests/test_smoke.py<br/>无需 GPU / 無需權重"]
+        TESTS["tests/test_smoke.py<br/>無需 GPU / 無需權重"]
     end
 
     subgraph scripts["scripts/"]

@@ -184,10 +184,12 @@ no sample image ships with the repo).
 的 2 項測試需要 torch **與**實際權重，由 `inference/webapp/tests/conftest.py` 在兩者缺一時
 以 `collect_ignore_glob` **跳過而非失敗**，因此 33 passed 不含橋接測試；在具備 torch 與權重的
 研究環境中才會實際執行。CI（`.github/workflows/ci.yml`）分兩個 job：
-`core` 只裝 pytest 跑 `compileall` + 訓練端；`inference` 額外安裝 CPU 版 torch 與
+`core` 只裝 pytest 跑 `compileall` + 訓練端，接著跑**繁體字形閘門**
+（`python tools/zh_variant_scan.py`，掃全倉 `.md`／`.py`／`.mmd`／`.yml` 等文字檔，
+發現簡體字形即 exit 1）；`inference` 額外安裝 CPU 版 torch 與
 numpy/pillow/requests 跑推論端。
 
-**English.** 7 core tests, 33 inference tests, `compileall` clean — measured on Python 3.12
+**English.** 8 core tests, 33 inference tests, `compileall` clean — measured on Python 3.12
 against the published tree that intentionally carries no data or weights. Because the
 public tree has no weights, the two bridge tests are *skipped by design* (conftest), so the
 33 figure excludes them; they only run where torch and a checkpoint are both present.

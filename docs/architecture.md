@@ -284,7 +284,8 @@ chest-xray-radlora/
 │   └── blueprints/active/       設計藍圖（Mermaid 原始檔）
 └── inference/                   推論展示側
     ├── webapp/                  app.py / config_webapp / inference_bridge / llm_service / ...
-    ├── tests/                   31 項測試來源（含 torch-dependent 橋接測試 2 項）
+    │   └── tests/               35 項測試來源（含 torch 橋接測試 2 項；缺權重時由
+    │                            `conftest.py` 跳過，故公開樹實測 33 passed）
     └── docs/                    WebAPP 藍圖與決策紀錄
 ```
 

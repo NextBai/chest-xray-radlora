@@ -24,6 +24,9 @@ jobs:
         run: python -m compileall -q .
       - name: 訓練端測試
         run: pytest
+      # 本倉文件與腳本一律繁體；簡體字形只能靠單一碼位比對穩定擋住，人工校對會腦補。
+      - name: 倉庫閘門：繁體字形一致性
+        run: python tools/zh_variant_scan.py
 
   inference:
     name: 推論端測試（CPU）

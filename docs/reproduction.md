@@ -311,6 +311,9 @@ cd inference/webapp && pytest          # 預期 33 passed（橋接測試依條�
 
 # 全樹語法檢查
 python -m compileall -q .              # 預期 exit 0
+
+# 繁體字形閘門（本倉文件與腳本一律繁體）
+python tools/zh_variant_scan.py        # 預期 [OK] 未發現簡體字形；有命中即 exit 1
 ```
 
 `inference/webapp/tests/conftest.py` 在「環境無 torch」或「找不到任何 .pt/.pth」時，
@@ -320,7 +323,7 @@ python -m compileall -q .              # 預期 exit 0
 
 | Job | 內容 | 依賴 |
 | --- | --- | --- |
-| `core` | `compileall` + 倉庫根 `pytest` | 僅 pytest（不裝 torch） |
+| `core` | `compileall` + 倉庫根 `pytest` + `tools/zh_variant_scan.py` | 僅 pytest（不裝 torch） |
 | `inference` | `inference/webapp` 的 `pytest` | torch CPU wheel + numpy/pillow/requests |
 
 **English.** The public tree carries no weights, so two bridge tests are skipped by
