@@ -250,6 +250,24 @@ re-runnable training recipe and its negative results — not clinical performanc
   note   = {Research code and documentation; preprint/thesis material not yet formally published},
   url    = {https://github.com/NextBai/chest-xray-radlora}
 }
+
+@article{perez-garcia2025rad-dino,
+  title  = {Exploring scalable medical image encoders beyond text supervision},
+  author = {P{\'e}rez-Garc{\'i}a, Fernando and Sharma, Harshita and Bond-Taylor, Sam and others},
+  journal = {Nature Machine Intelligence},
+  year    = {2025},
+  doi     = {10.1038/s42256-024-00965-w},
+  note    = {Rad-DINO backbone; arXiv:2401.10815}
+}
+
+@inproceedings{wang2017chestxray8,
+  title     = {ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on
+               Weakly-Supervised Classification of 14 Pathologies},
+  author    = {Wang, Xiaosong and Peng, Yifeng and Lu, Le and others},
+  booktitle = {CVPR},
+  year      = {2017},
+  note      = {NIH ChestX-ray14 labels}
+}
 ```
 
 **Authorship.** Experiments, training, evaluation, ablations and documentation were carried
@@ -258,11 +276,13 @@ file refactoring and prose, while every reported number was checked against in-r
 and result artifacts, including the failed branches.
 
 **License.** Code and documentation are [MIT](LICENSE). That license **does not** extend to
-NIH ChestX-ray14 images and labels, the `microsoft/rad-dino` base weights (Microsoft Research
-License, research use only) or `facebook/dinov3-*` (gated terms); the derived checkpoint
-remains bound by those upstream terms.
+NIH ChestX-ray14 images and labels, the `microsoft/rad-dino` base weights or `facebook/dinov3-*`
+(gated terms). The upstream statement is inconsistent — `microsoft/rad-dino` ships an MIT
+`LICENSE` on the Hugging Face Hub (checked 2026-12-01) while Microsoft's Azure ML catalogue calls
+the same weights research-only — so this project is published for **research use only** under the
+stricter reading, and the derived checkpoint inherits that condition.
 
-**English.** Questions and issue reports go through GitHub Issues
+**Contact.** Questions and issue reports go through GitHub Issues
 (`https://github.com/NextBai/chest-xray-radlora/issues`); no e-mail address is listed.
 
 ---

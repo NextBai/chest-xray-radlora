@@ -140,11 +140,14 @@ python -c "import sys; sys.path.insert(0,'src'); from utils.checkpoint_hash impo
 hf download microsoft/rad-dino --local-dir cache/models/rad-dino
 ```
 
-Rad-DINO 為 Microsoft Research License（僅研究用途），權重需你自行在 HF 接受條款。
+Rad-DINO 在 Hugging Face Hub 隨倉附 MIT `LICENSE`（2026-12-01 查證），但 Microsoft 的 Azure ML
+模型目次標示為僅研究用途；本倉採較嚴立場，重現與後續使用請一律限定研究用途。
 
 **English.** Weights ship via the Hugging Face model repo, not Git. Checksums are recorded
-so you can verify what you downloaded; the base Rad-DINO weights are fetched under their
-own research-only license (env var → local cache → Hub).
+so you can verify what you downloaded; the base Rad-DINO weights are fetched automatically
+(env var → local cache → Hub). Their Hub `LICENSE` file is MIT while Microsoft's Azure ML
+catalogue calls the same weights research-only — this repo takes the stricter reading and
+treats the whole pipeline as research use only.
 
 ---
 

@@ -250,6 +250,24 @@ a held-out subset at 0.8117 that is still not independent external validation.
   note   = {Research code and documentation; preprint/thesis material not yet formally published},
   url    = {https://github.com/NextBai/chest-xray-radlora}
 }
+
+@article{perez-garcia2025rad-dino,
+  title  = {Exploring scalable medical image encoders beyond text supervision},
+  author = {P{\'e}rez-Garc{\'i}a, Fernando and Sharma, Harshita and Bond-Taylor, Sam and others},
+  journal = {Nature Machine Intelligence},
+  year    = {2025},
+  doi     = {10.1038/s42256-024-00965-w},
+  note    = {Rad-DINO backbone; arXiv:2401.10815}
+}
+
+@inproceedings{wang2017chestxray8,
+  title     = {ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on
+               Weakly-Supervised Classification of 14 Pathologies},
+  author    = {Wang, Xiaosong and Peng, Yifeng and Lu, Le and others},
+  booktitle = {CVPR},
+  year      = {2017},
+  note      = {NIH ChestX-ray14 labels}
+}
 ```
 
 **作者角色**：本倉的實驗設計、訓練、評估、消融與文件皆由作者本人（GitHub: `NextBai`，
@@ -257,15 +275,19 @@ Hugging Face: `LawrenceBai`）執行與負責；開發過程使用 AI 輔助工�
 但所有數值均由本人與倉內腳本／結果檔案核對後撰寫，失敗分支亦照實記錄。
 
 **授權**：程式碼與文件採 [MIT](LICENSE)。此授權**不涵蓋** NIH ChestX-ray14 影像與標籤、
-`microsoft/rad-dino` 基礎權重（Microsoft Research License，僅研究用途）以及
-`facebook/dinov3-*`（gated 條款）；衍生 checkpoint 的可用範圍仍受上述原始條款約束。
+`microsoft/rad-dino` 基礎權重，以及 `facebook/dinov3-*`（gated 條款）。上游說法不一致：
+`microsoft/rad-dino` 在 Hugging Face Hub 隨倉附的是 MIT `LICENSE`（2026-12-01 查證），但
+Microsoft 的 Azure ML 模型目次把同一權重標示為僅研究用途；本倉採較嚴立場，一律以**僅研究用途**
+發布，衍生 checkpoint 亦沿用此條件。
 
 **English.** Authorship: experiments, training, evaluation, ablations and documentation are
 performed by the author (NextBai / LawrenceBai); AI tooling assisted with refactoring and
 prose, while every reported number was checked against in-repo scripts and result artifacts,
 including the failures. License: MIT for code and docs only — it does not extend to NIH
-images/labels, the Rad-DINO base weights (research-only MSRLA) or gated DINOv3, and the
-derived checkpoint remains bound by those upstream terms.
+images/labels, the Rad-DINO base weights or gated DINOv3. `microsoft/rad-dino` ships an MIT
+`LICENSE` on the Hub (checked 2026-12-01) while Microsoft's Azure ML catalogue calls the same
+weights research-only; this repo takes the stricter reading and publishes everything as
+research use only, a condition the derived checkpoint inherits.
 
 ---
 

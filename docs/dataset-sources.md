@@ -70,14 +70,17 @@ read as agreement with NLP labels, not as diagnostic accuracy.
 
 | 來源 | 授權 | 本倉處理方式 |
 | --- | --- | --- |
-| `microsoft/rad-dino`（ViT-B/14，86M） | Microsoft Research License Agreement — **僅研究用途** | 不入 Git；由 `src/models/backbone.py` 在你接受條款後自動取得（env → 本機快取 → Hub） |
-| 本專案 LoRA adapter + head checkpoint（`best.pt`，55 MiB） | 本倉程式碼採 MIT；但衍生自 Rad-DINO，**實際可用範圍受 Rad-DINO 條款限制** | 放 Hugging Face `LawrenceBai/radlora-chestxray14`，Git 只留載入程式碼與 SHA256 驗證指令 |
+| `microsoft/rad-dino`（ViT-B/14，86M） | Hub 隨倉附 **MIT** `LICENSE`（2026-12-01 查證），但 Microsoft 的 Azure ML 模型目次把同一權重標示為僅研究用途 → 兩處不一致，本倉採較嚴立場：**僅研究用途** | 不入 Git；由 `src/models/backbone.py` 自動取得（env → 本機快取 → Hub） |
+| 本專案 LoRA adapter + head checkpoint（`best.pt`，55 MiB） | 本倉程式碼採 MIT；衍生自 Rad-DINO，**本作者自願以僅研究用途發布** | 放 Hugging Face `LawrenceBai/radlora-chestxray14`，Git 只留載入程式碼與 SHA256 驗證指令 |
 | `facebook/dinov3-vitl16-pretrain-lvd1689m`（消融支線） | Meta gated 模型，需本人同意條款才能下載 | 只保留程式碼與說明；該支線結果為負（`docs/results.md` §6），**他人無法照原樣重跑** |
 | Ollama 本地 VLM（展示側） | 依各模型自身的授權 | 倉內不含模型，僅含呼叫程式；預設模型標籤是作者環境名稱 |
 
-**English.** Rad-DINO is research-only under MSRLA, so the MIT license over this repo's code
-does not make the derived weights commercially usable. DINOv3 is gated and its ablation
-cannot be re-run by third parties. The demo LLM is never bundled.
+**English.** The upstream licence statement is inconsistent: `microsoft/rad-dino` ships an MIT
+`LICENSE` on the Hugging Face Hub (verified 2026-12-01), while Microsoft's Azure ML catalogue
+describes the same weights as research-only. Rather than pick the looser reading, this project
+publishes the derived adapters for **research use only** as the author's own condition, so MIT
+over the repo's code still does not imply commercial use of the weights. DINOv3 is gated and its
+ablation cannot be re-run by third parties. The demo LLM is never bundled.
 
 ---
 
