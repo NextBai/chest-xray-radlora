@@ -278,7 +278,7 @@ chest-xray-radlora/
 │   ├── data/                    preprocess_lora_cache / extract_features / extract_patches
 │   ├── tools/                   profile_vram / npu_benchmark
 │   └── deliver/                 archive / package_final（本機成果打包）
-├── tests/test_smoke.py          torch-free 結構測試（8 項）
+├── tests/                       test_smoke.py（8 項）＋ test_url_allowlist.py（1 項 URL 白名單）
 ├── docs/                        本目錄：architecture / results / reproduction / dataset-sources
 │   ├── adr/                     歷史決策紀錄（A/B 結果、效能重構、標籤天花板）
 │   └── blueprints/active/       設計藍圖（Mermaid 原始檔）

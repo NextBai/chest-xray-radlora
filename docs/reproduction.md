@@ -307,7 +307,7 @@ practitioner fields.
 
 ```bash
 # 訓練側（torch-free）
-pytest                                 # 預期 8 passed
+pytest                                 # 預期 9 passed
 
 # 推論側
 cd inference/webapp && pytest          # 預期 33 passed（橋接測試依條件跳過）

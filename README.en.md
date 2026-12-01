@@ -54,7 +54,7 @@ i.e. **+0.0167** over the frozen attention-pooling baseline of 0.8295
   seen in train/val (SEEN 0.9090), while the held-out subgroup scores **0.8117**
   (−0.032 vs the NIH test estimate). Sources: `eval_external_pack.json`,
   [`docs/results.md`](docs/results.md) §9.
-- **Keeps the software deliverable honest**: `pytest` 8 passed, inference suite 33 passed,
+- **Keeps the software deliverable honest**: `pytest` 9 passed, inference suite 33 passed,
   `python -m compileall -q .` exit 0 on the published tree (see §6).
 
 **English.** The headline is reproducible, the failures are documented, and the two numbers
@@ -159,7 +159,7 @@ pip install -U "huggingface_hub[cli]"
 hf download LawrenceBai/radlora-chestxray14 best.pt --local-dir cache/ckpt/r16_all_aug_g37
 
 # 3) Run: tests need no GPU; inference and evaluation need CUDA + authorized NIH data
-pytest                                              # expect 8 passed
+pytest                                              # expect 9 passed
 python infer.py --image /path/to/your_cxr.png       # bring your own image (none ships here)
 python scripts/eval/eval_reproduce.py --limit 64    # smoke evaluation
 ```
@@ -176,7 +176,7 @@ an actual NIH image whose filename is its image ID.
 
 | Suite | Command | Measured | Coverage |
 | --- | --- | --- | --- |
-| Training side (torch-free) | `pytest` | **8 passed** | 14-class count and order, normalization constants 0.5307/0.2583, offline backbone fallback present, key hyperparameters, `src/**/*.py` syntax, no Coding Agent files |
+| Training side (torch-free) | `pytest` | **9 passed** | `tests/test_smoke.py` (8) plus `tests/test_url_allowlist.py` (1): 14-class count and order, normalization constants 0.5307/0.2583, offline backbone fallback present, key hyperparameters, `src/**/*.py` syntax, no Coding Agent files, and every GitHub/Hugging Face link in the Markdown stays on the allowlist |
 | Inference side | `cd inference/webapp && pytest` | **33 passed** | config constants, 14-class zh/en certificate mapping and rendering, circuit-breaker states and retry (20 tests), language guard, bridge tests |
 | Whole-tree compile | `python -m compileall -q .` | **exit 0** | every Python file |
 

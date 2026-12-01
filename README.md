@@ -51,7 +51,7 @@ On the official NIH test split (**image-level, n = 25,596**) this reaches **macr
 - **量化外部重抽包的資料洩漏效應**：5,606 張中 77 % 已被訓練／驗證看過（SEEN 0.9090），
   真正常規 hold-out 子群只有 **0.8117**（−0.032 vs NIH test）。來源：`eval_external_pack.json`、
   [`docs/results.md`](docs/results.md) §9。
-- **維持可交付的軟體品質**：公開發布樹 `pytest` 8 passed、推論端 33 passed、
+- **維持可交付的軟體品質**：公開發布樹 `pytest` 9 passed、推論端 33 passed、
   `python -m compileall -q .` exit 0（詳見 §6）。
 
 **English.** Six headline claims, each tied to a named artifact: reproduced 0.8462
@@ -163,7 +163,7 @@ pip install -U "huggingface_hub[cli]"
 hf download LawrenceBai/radlora-chestxray14 best.pt --local-dir cache/ckpt/r16_all_aug_g37
 
 # 3) 執行：測試免 GPU；推論與評估需 GPU + 已授權的 NIH 資料
-pytest                                              # 預期 8 passed
+pytest                                              # 預期 9 passed
 python infer.py --image /path/to/your_cxr.png       # 自備影像（倉內不附示範圖）
 python scripts/eval/eval_reproduce.py --limit 64    # 縮量煙霧
 ```
@@ -181,7 +181,7 @@ no sample image ships with the repo).
 
 | Suite | 指令 | 實測結果 | 涵蓋 |
 | --- | --- | --- | --- |
-| 訓練端（torch-free） | `pytest` | **8 passed** | 14 類數量與順序、正規化常數 0.5307/0.2583、骨幹離線 fallback 存在、關鍵超參、`src/**/*.py` 語法、倉內無 Coding Agent 檔 |
+| 訓練端（torch-free） | `pytest` | **9 passed** | `tests/test_smoke.py` 8 項＋`tests/test_url_allowlist.py` 1 項：14 類數量與順序、正規化常數 0.5307/0.2583、骨幹離線 fallback 存在、關鍵超參、`src/**/*.py` 語法、倉內無 Coding Agent 檔、倉內 GitHub／Hugging Face 連結只走白名單 |
 | 推論端 | `cd inference/webapp && pytest` | **33 passed** | 設定常數、診斷書 14 類中英對照與渲染、斷路器三態與重試（20 項）、語言守衛、橋接測試 |
 | 全樹編譯 | `python -m compileall -q .` | **exit 0** | 所有 Python 檔案 |
 
@@ -194,7 +194,7 @@ no sample image ships with the repo).
 發現簡體字形即 exit 1）；`inference` 額外安裝 CPU 版 torch 與
 numpy/pillow/requests 跑推論端。
 
-**English.** 8 core tests, 33 inference tests, `compileall` clean — measured on Python 3.12
+**English.** 9 core tests, 33 inference tests, `compileall` clean — measured on Python 3.12
 against the published tree that intentionally carries no data or weights. Because the
 public tree has no weights, the two bridge tests are *skipped by design* (conftest), so the
 33 figure excludes them; they only run where torch and a checkpoint are both present.
