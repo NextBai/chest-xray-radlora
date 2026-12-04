@@ -117,7 +117,7 @@ archive will not recover anything. `build_image_index()` must report 112,120 ent
 
 ```bash
 pip install -U "huggingface_hub[cli]"
-hf download LawrenceBai/radlora-chestxray14 best.pt \
+hf download LawrenceBai/chesttag best.pt \
   --local-dir cache/ckpt/r16_all_aug_g37
 ```
 

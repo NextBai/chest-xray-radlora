@@ -27,7 +27,7 @@ SKIP_DIR_PARTS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
 # 自有資產（repo／model／Space）與本倉實際引用的上游，逐條列明。
 ALLOW_PREFIXES = (
     "https://github.com/NextBai/chesttag",  # 本倉，含 /issues 與 CI badge
-    "https://huggingface.co/LawrenceBai/radlora-chestxray14",  # 權重倉
+    "https://huggingface.co/LawrenceBai/chesttag",  # 權重倉
 )
 
 _BOUNDARY = "/#:?"

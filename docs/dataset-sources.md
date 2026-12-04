@@ -71,7 +71,7 @@ read as agreement with NLP labels, not as diagnostic accuracy.
 | 來源 | 授權 | 本倉處理方式 |
 | --- | --- | --- |
 | `microsoft/rad-dino`（ViT-B/14，86M） | Hub 隨倉附 **MIT** `LICENSE`（2026-12-01 查證），但 Microsoft 的 Azure ML 模型目次把同一權重標示為僅研究用途 → 兩處不一致，本倉採較嚴立場：**僅研究用途** | 不入 Git；由 `src/models/backbone.py` 自動取得（env → 本機快取 → Hub） |
-| 本專案 LoRA adapter + head checkpoint（`best.pt`，55 MiB） | 本倉程式碼採 MIT；衍生自 Rad-DINO，**本作者自願以僅研究用途發布** | 放 Hugging Face `LawrenceBai/radlora-chestxray14`，Git 只留載入程式碼與 SHA256 驗證指令 |
+| 本專案 LoRA adapter + head checkpoint（`best.pt`，55 MiB） | 本倉程式碼採 MIT；衍生自 Rad-DINO，**本作者自願以僅研究用途發布** | 放 Hugging Face `LawrenceBai/chesttag`，Git 只留載入程式碼與 SHA256 驗證指令 |
 | `facebook/dinov3-vitl16-pretrain-lvd1689m`（消融支線） | Meta gated 模型，需本人同意條款才能下載 | 只保留程式碼與說明；該支線結果為負（`docs/results.md` §6），**他人無法照原樣重跑** |
 | Ollama 本地 VLM（展示側） | 依各模型自身的授權 | 倉內不含模型，僅含呼叫程式；預設模型標籤是作者環境名稱 |
 

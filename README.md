@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![CI](https://github.com/NextBai/chesttag/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chesttag/actions/workflows/ci.yml)
-[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/radlora-chestxray14)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/chesttag)
 
 **English version:** [README.en.md](README.en.md)
 
@@ -160,7 +160,7 @@ bash scripts/00_install.sh          # 或 pip install -r requirements.txt
 
 # 2) 取得權重（Hugging Face CLI 一行）
 pip install -U "huggingface_hub[cli]"
-hf download LawrenceBai/radlora-chestxray14 best.pt --local-dir cache/ckpt/r16_all_aug_g37
+hf download LawrenceBai/chesttag best.pt --local-dir cache/ckpt/r16_all_aug_g37
 
 # 3) 執行：測試免 GPU；推論與評估需 GPU + 已授權的 NIH 資料
 pytest                                              # 預期 9 passed

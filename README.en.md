@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![CI](https://github.com/NextBai/chesttag/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chesttag/actions/workflows/ci.yml)
-[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/radlora-chestxray14)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/chesttag)
 
 **繁體中文版：** [README.md](README.md)
 
@@ -156,7 +156,7 @@ bash scripts/00_install.sh          # or: pip install -r requirements.txt
 
 # 2) Fetch the weights (one Hugging Face CLI line)
 pip install -U "huggingface_hub[cli]"
-hf download LawrenceBai/radlora-chestxray14 best.pt --local-dir cache/ckpt/r16_all_aug_g37
+hf download LawrenceBai/chesttag best.pt --local-dir cache/ckpt/r16_all_aug_g37
 
 # 3) Run: tests need no GPU; inference and evaluation need CUDA + authorized NIH data
 pytest                                              # expect 9 passed
