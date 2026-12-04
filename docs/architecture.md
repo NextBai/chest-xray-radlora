@@ -263,7 +263,7 @@ are a known limitation of `threading` async mode.
 ## 7. 目錄結構 / Repository layout
 
 ```
-chest-xray-radlora/
+chesttag/
 ├── infer.py                     單張 CLI 推論
 ├── src/
 │   ├── config.py                路徑、類別表、正規化、硬體守則（單點定義）

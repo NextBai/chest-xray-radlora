@@ -1,8 +1,8 @@
-# chest-xray-radlora — Frozen Rad-DINO + LoRA for 14-class Chest X-ray Multi-label Classification
+# ChestTag — 14-class Chest X-ray Multi-label Classification (Frozen Rad-DINO + LoRA)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
-[![CI](https://github.com/NextBai/chest-xray-radlora/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chest-xray-radlora/actions/workflows/ci.yml)
+[![CI](https://github.com/NextBai/chesttag/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chesttag/actions/workflows/ci.yml)
 [![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/radlora-chestxray14)
 
 **繁體中文版：** [README.md](README.md)
@@ -150,8 +150,8 @@ artifacts themselves are research products, not repository files (§7 and
 
 ```bash
 # 1) Install (Python 3.12; training side needs the CUDA 12.8 torch track)
-git clone https://github.com/NextBai/chest-xray-radlora.git
-cd chest-xray-radlora
+git clone https://github.com/NextBai/chesttag.git
+cd chesttag
 bash scripts/00_install.sh          # or: pip install -r requirements.txt
 
 # 2) Fetch the weights (one Hugging Face CLI line)
@@ -248,7 +248,7 @@ re-runnable training recipe and its negative results — not clinical performanc
   author = {Bai, Lawrence and others},
   year   = {2026},
   note   = {Research code and documentation; preprint/thesis material not yet formally published},
-  url    = {https://github.com/NextBai/chest-xray-radlora}
+  url    = {https://github.com/NextBai/chesttag}
 }
 
 @article{perez-garcia2025rad-dino,
@@ -283,7 +283,7 @@ the same weights research-only — so this project is published for **research u
 stricter reading, and the derived checkpoint inherits that condition.
 
 **Contact.** Questions and issue reports go through GitHub Issues
-(`https://github.com/NextBai/chest-xray-radlora/issues`); no e-mail address is listed.
+(`https://github.com/NextBai/chesttag/issues`); no e-mail address is listed.
 
 ---
 
