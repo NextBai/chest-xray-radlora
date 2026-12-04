@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code or the reported results, please cite the paper below."
+title: "Pushing a Frozen CXR Foundation Model with LoRA"
+abstract: "A frozen RAD-DINO backbone with rank-16 LoRA adapters and an attention-pooling head for 14-label chest X-ray classification on NIH ChestX-ray14."
+authors:
+  - family-names: Bai
+    given-names: Tung-Chu
+    alias: Lawrence Bai
+  - family-names: Yeh
+    given-names: Sheng-Cheng
+repository-code: "https://github.com/NextBai/chest-xray-radlora"
+url: "https://doi.org/10.64898/2026.08.08.26360020"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-04"
+keywords:
+  - chest X-ray
+  - LoRA
+  - RAD-DINO
+  - multi-label classification
+preferred-citation:
+  type: article
+  title: "Pushing a Frozen CXR Foundation Model: A LoRA Partial-Fine-Tuning Study on NIH ChestX-ray14 with a Model-Conditional Label-Flip Sensitivity Analysis"
+  authors:
+    - family-names: Bai
+      given-names: Tung-Chu
+    - family-names: Yeh
+      given-names: Sheng-Cheng
+  year: 2026
+  doi: "10.64898/2026.08.08.26360020"
+  url: "https://doi.org/10.64898/2026.08.08.26360020"
